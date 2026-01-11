@@ -1,0 +1,117 @@
+<Page
+    x:Class="MusaReport.Presentation.Views.ClientsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:my="using:MusaReport.Presentation.Controls"
+    mc:Ignorable="d">
+
+    <Grid Padding="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Clientes" FontSize="24" FontWeight="SemiBold"/>
+
+        <Grid Grid.Row="1" Margin="0,12,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <controls:Expander Grid.Row="0"
+                               Header="Formulario (Agregar / Editar)"
+                               IsExpanded="True"
+                               HorizontalAlignment="Stretch"
+                               HorizontalContentAlignment="Stretch"
+                               VerticalContentAlignment="Top"
+                               Margin="0,0,0,12">
+
+                <Grid Padding="8" RowSpacing="10" VerticalAlignment="Top">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <my:PersonFormControl Grid.Row="0"
+                                          HorizontalAlignment="Stretch"/>
+
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding ErrorMessage}"
+                               Foreground="Tomato"
+                               TextWrapping="Wrap"/>
+                </Grid>
+            </controls:Expander>
+
+            <controls:Expander Grid.Row="1"
+                               Header="Buscar y listado"
+                               IsExpanded="True"
+                               HorizontalAlignment="Stretch"
+                               HorizontalContentAlignment="Stretch"
+                               VerticalContentAlignment="Top"
+                               VerticalAlignment="Stretch">
+
+                <Grid Padding="8"
+                      RowSpacing="10"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Stretch">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0"
+                          ColumnSpacing="8"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Top">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox PlaceholderText="Buscar por nombre o documento..."
+                                 Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 HorizontalAlignment="Stretch"/>
+
+                        <Button Grid.Column="1"
+                                Content="Recargar"
+                                Command="{Binding LoadCommand}"/>
+
+                        <Button Grid.Column="2"
+                                Content="Eliminar seleccionado"
+                                Command="{Binding DeleteSelectedCommand}"/>
+                    </Grid>
+
+                    <ListView Grid.Row="1"
+                              ItemsSource="{Binding Clients}"
+                              SelectedItem="{Binding Selected, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalAlignment="Stretch"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding FullName}" FontSize="16"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="12" Opacity="0.75">
+                                        <TextBlock Text="{Binding DocumentType}" FontSize="12"/>
+                                        <TextBlock Text="{Binding DocumentNumber}" FontSize="12"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+
+                    </ListView>
+
+                </Grid>
+            </controls:Expander>
+
+        </Grid>
+    </Grid>
+</Page>

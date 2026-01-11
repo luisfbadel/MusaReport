@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "MusaReport.Presentation (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "MusaReport.Presentation (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
