@@ -10,7 +10,7 @@ public sealed class ServiceCatalogService
 
     public ServiceCatalogService(IServiceRepository repo) => _repo = repo;
 
-    public Task<IReadOnlyList<Service>> GetAllAsync(CancellationToken ct = default)
+    public Task<IReadOnlyList<ServiceCatalog>> GetAllAsync(CancellationToken ct = default)
         => _repo.GetAllAsync(ct);
 
     public async Task AddAsync(
@@ -35,7 +35,7 @@ public sealed class ServiceCatalogService
         if (await _repo.ExistsByNameAsync(normalizedName, ct))
             throw new ArgumentException($"El servicio \"{normalizedName}\" ya existe.");
 
-        var item = new Service
+        var item = new ServiceCatalog
         {
             Name = normalizedName,
             Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),

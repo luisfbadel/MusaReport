@@ -1,6 +1,6 @@
 ﻿namespace MusaReport.Domain.Entities;
 
-public sealed class Service
+public sealed class ServiceCatalog
 {
     public Guid Id { get; init; } = Guid.NewGuid();
 

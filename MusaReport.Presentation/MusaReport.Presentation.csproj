@@ -19,7 +19,6 @@
     <None Remove="Views\ExportPage.xaml" />
     <None Remove="Views\ProfessionalsPage.xaml" />
     <None Remove="Views\ReportsPage.xaml" />
-    <None Remove="Views\ServicesPage.xaml" />
     <None Remove="Views\ShellPage.xaml" />
   </ItemGroup>
 
@@ -58,7 +57,7 @@
     <ProjectReference Include="..\MusaReport.Infrastructure\MusaReport.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Page Update="Views\ServicesPage.xaml">
+    <Page Update="Views\ServicesCatalogPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>

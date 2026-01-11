@@ -15,9 +15,9 @@ public partial class ServicesViewModel : ObservableObject
 {
     private readonly ServiceCatalogService _service;
 
-    private List<Service> _all = new();
+    private List<ServiceCatalog> _all = new();
 
-    public ObservableCollection<Service> Services { get; } = new();
+    public ObservableCollection<ServiceCatalog> Services { get; } = new();
 
     [ObservableProperty] private string name = string.Empty;
     [ObservableProperty] private string? description;
@@ -29,7 +29,7 @@ public partial class ServicesViewModel : ObservableObject
     [ObservableProperty] private string priceText = "0";
 
     [ObservableProperty] private string? errorMessage;
-    [ObservableProperty] private Service? selected;
+    [ObservableProperty] private ServiceCatalog? selected;
     [ObservableProperty] private string searchText = string.Empty;
 
     public bool CanAdd
@@ -71,7 +71,7 @@ public partial class ServicesViewModel : ObservableObject
     {
         var q = (SearchText ?? "").Trim();
 
-        IEnumerable<Service> query = _all;
+        IEnumerable<ServiceCatalog> query = _all;
 
         if (!string.IsNullOrWhiteSpace(q))
         {
