@@ -120,9 +120,7 @@
                                                 Command="{Binding DataContext.StartEditCommand, ElementName=ClientsList}"
                                                 CommandParameter="{Binding}"/>
 
-                                        <Button Content="🗑"
-                                                Command="{Binding DataContext.DeleteItemCommand, ElementName=ClientsList}"
-                                                CommandParameter="{Binding}"/>
+                                        <Button Content="🗑" Click="DeleteButton_Click"/>
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
