@@ -1,10 +1,11 @@
-﻿using System;
+﻿using MusaReport.Domain.Enums;
+using System;
 
 namespace MusaReport.Presentation.Models;
 
 public sealed class ReportListRow
 {
-    public DateTime Date { get; set; } 
+    public DateTime Date { get; set; }
     public string DateText { get; set; } = "";
 
     public string Professional { get; set; } = "";
@@ -20,4 +21,10 @@ public sealed class ReportListRow
 
     public string PaymentMethod { get; set; } = "";
     public string BookingSource { get; set; } = "";
+
+    public Guid ProfessionalId { get; set; }
+    public Guid ClientId { get; set; }
+
+    public PaymentMethod PaymentMethodEnum { get; set; }
+    public decimal TotalValueDecimal { get; set; }
 }
