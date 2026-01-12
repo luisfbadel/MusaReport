@@ -44,7 +44,10 @@ public partial class ReportListViewModel : ObservableObject
         new Option<ReportRangePreset>(ReportRangePreset.CustomRange, "Entre fechas"),
     };
 
+    public ObservableCollection<Option<Guid?>> ProfessionalOptions { get; } = new();
+
     [ObservableProperty] private Option<ReportRangePreset>? selectedFilterOption;
+    [ObservableProperty] private Option<Guid?>? selectedProfessionalOption;
 
     [ObservableProperty] private DateTimeOffset fromDate = DateTimeOffset.Now;
     [ObservableProperty] private DateTimeOffset toDate = DateTimeOffset.Now;
@@ -78,6 +81,13 @@ public partial class ReportListViewModel : ObservableObject
         {
             var pros = await _professionals.GetAllAsync();
             _proNames = pros.ToDictionary(x => x.Id, x => x.FullName);
+
+            ProfessionalOptions.Clear();
+            ProfessionalOptions.Add(new Option<Guid?>(null, "Todos"));
+            foreach (var p in pros.OrderBy(x => x.FullName))
+                ProfessionalOptions.Add(new Option<Guid?>(p.Id, p.FullName));
+
+            SelectedProfessionalOption ??= ProfessionalOptions.FirstOrDefault();
 
             var clients = await _clients.GetAllAsync();
             _clientNames = clients.ToDictionary(x => x.Id, x => x.FullName);
@@ -113,6 +123,10 @@ public partial class ReportListViewModel : ObservableObject
 
             var list = await _reports.GetByDateRangeAsync(from, to);
 
+            var proFilterId = SelectedProfessionalOption?.Value;
+            if (proFilterId is Guid pid)
+                list = list.Where(x => x.ProfessionalId == pid).ToList();
+
             Rows.Clear();
             foreach (var r in list.OrderByDescending(x => x.ServiceDate).ThenByDescending(x => x.StartTime))
                 Rows.Add(Map(r));
@@ -124,6 +138,9 @@ public partial class ReportListViewModel : ObservableObject
             ErrorMessage = ex.Message;
         }
     }
+
+    partial void OnSelectedProfessionalOptionChanged(Option<Guid?>? value)
+        => _ = RefreshAsync();
 
     partial void OnSelectedFilterOptionChanged(Option<ReportRangePreset>? value)
     {

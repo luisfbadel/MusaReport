@@ -18,17 +18,17 @@
             <TextBlock Text="Ver registros" FontSize="24" FontWeight="SemiBold"/>
 
             <Border Grid.Row="1"
-                    CornerRadius="12"
-                    Padding="16"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    HorizontalAlignment="Stretch">
+        CornerRadius="12"
+        Padding="16"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        HorizontalAlignment="Stretch">
 
                 <Grid RowSpacing="12"
-                      ColumnSpacing="12"
-                      HorizontalAlignment="Left"
-                      MaxWidth="900">
+          ColumnSpacing="12"
+          HorizontalAlignment="Left"
+          MaxWidth="1100">
 
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -38,17 +38,25 @@
                     <Grid Grid.Row="0" ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="260"/>
+                            <ColumnDefinition Width="320"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Spacing="6">
-                            <TextBlock Text="Filtro" Opacity="0.75"/>
+                            <TextBlock Text="Filtro fechas" Opacity="0.75"/>
                             <ComboBox ItemsSource="{Binding FilterOptions}"
-                                      DisplayMemberPath="Display"
-                                      SelectedItem="{Binding SelectedFilterOption, Mode=TwoWay}"/>
+                          DisplayMemberPath="Display"
+                          SelectedItem="{Binding SelectedFilterOption, Mode=TwoWay}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Text="Filtro profesional" Opacity="0.75"/>
+                            <ComboBox ItemsSource="{Binding ProfessionalOptions}"
+                          DisplayMemberPath="Display"
+                          SelectedItem="{Binding SelectedProfessionalOption, Mode=TwoWay}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="6">
                             <TextBlock Text="{Binding RangeLabel}" Opacity="0.75"/>
                             <TextBlock Text="{Binding RangeValue}" FontSize="14"/>
                         </StackPanel>
@@ -72,9 +80,9 @@
                         </StackPanel>
 
                         <Button Grid.Column="2"
-                                VerticalAlignment="Bottom"
-                                Content="Recargar"
-                                Command="{Binding RefreshCommand}"/>
+                    VerticalAlignment="Bottom"
+                    Content="Recargar"
+                    Command="{Binding RefreshCommand}"/>
                     </Grid>
                 </Grid>
             </Border>
