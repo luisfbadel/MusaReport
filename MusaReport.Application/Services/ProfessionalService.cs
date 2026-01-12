@@ -32,6 +32,9 @@ public sealed class ProfessionalService
         var normalizedEmail = email.Trim().ToLowerInvariant();
         var normalizedPhone = NormalizePhone(phone);
 
+        if (!EmailValidator.IsValid(normalizedEmail))
+            throw new ArgumentException("Email inválido.", nameof(email));
+
         if (await _repo.ExistsByDocumentAsync(documentType, normalizedDoc, ct))
             throw new ArgumentException($"El profesional con {documentType} {normalizedDoc} ya existe en el sistema.");
 
@@ -76,6 +79,9 @@ public sealed class ProfessionalService
         var normalizedDoc = documentNumber.Trim();
         var normalizedEmail = email.Trim().ToLowerInvariant();
         var normalizedPhone = NormalizePhone(phone);
+
+        if (!EmailValidator.IsValid(normalizedEmail))
+            throw new ArgumentException("Email inválido.", nameof(email));
 
         if (await _repo.ExistsByDocumentOtherAsync(id, documentType, normalizedDoc, ct))
             throw new ArgumentException($"Ya existe otro profesional con {documentType} {normalizedDoc}.");

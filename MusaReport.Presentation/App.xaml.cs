@@ -7,6 +7,7 @@ using MusaReport.Application.Ports;
 using MusaReport.Application.Services;
 using MusaReport.Infrastructure.Repositories;
 using MusaReport.Infrastructure.Storage;
+using MusaReport.Presentation.Services;
 using System;
 
 using WinUIApplication = Microsoft.UI.Xaml.Application;
@@ -41,16 +42,21 @@ public partial class App : WinUIApplication
                 services.AddScoped<IProfessionalRepository, EfProfessionalRepository>();
                 services.AddScoped<IClientRepository, EfClientRepository>();
                 services.AddScoped<IServiceCatalogRepository, EfServiceCatalogRepository>();
+                services.AddSingleton<IReportRepository, EfReportRepository>();
 
                 // Services
                 services.AddScoped<ProfessionalService>();
                 services.AddScoped<ClientService>();
                 services.AddScoped<ServiceCatalogService>();
+                services.AddSingleton<NavigationService>();
+                services.AddSingleton<INavigationService, NavigationService>();
+                services.AddSingleton<ReportService>();
 
                 // View Models
                 services.AddTransient<ViewModels.ProfessionalsViewModel>();
                 services.AddTransient<ViewModels.ClientsViewModel>();
                 services.AddTransient<ViewModels.ServicesViewModel>();
+                services.AddTransient<ViewModels.ReportsCreateViewModel>();
 
                 services.AddTransient<MainWindow>();
             })

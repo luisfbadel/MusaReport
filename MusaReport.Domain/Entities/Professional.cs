@@ -22,4 +22,6 @@ public sealed class Professional
         string.Join(" ",
             new[] { FirstName, MiddleName, LastName1, LastName2 }
             .Where(x => !string.IsNullOrWhiteSpace(x)));
+    public override string ToString()
+        => $"{FullName} - {DocumentType} {DocumentNumber}";
 }

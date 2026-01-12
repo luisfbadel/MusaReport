@@ -72,7 +72,7 @@ public sealed class ServiceCatalogService
         if (durationMinutes <= 0)
             throw new ArgumentException("La duración debe ser mayor que 0 minutos.", nameof(durationMinutes));
 
-        if (price < 0)
-            throw new ArgumentException("El precio no puede ser negativo.", nameof(price));
+        if (price <= 0)
+            throw new ArgumentException("El precio debe ser mayor que 0.", nameof(price));
     }
 }

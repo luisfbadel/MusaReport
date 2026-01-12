@@ -21,6 +21,11 @@ public sealed class EfClientRepository : IClientRepository
             .ThenBy(x => x.LastName2)
             .ToListAsync(ct);
 
+    public async Task<Client?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        => await _db.Clients
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+
     public async Task AddAsync(Client client, CancellationToken ct = default)
     {
         _db.Clients.Add(client);

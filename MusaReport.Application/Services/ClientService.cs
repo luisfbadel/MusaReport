@@ -33,6 +33,9 @@ public sealed class ClientService
         var normalizedEmail = email.Trim().ToLowerInvariant();
         var normalizedPhone = NormalizePhone(phone);
 
+        if (!EmailValidator.IsValid(normalizedEmail))
+            throw new ArgumentException("Email inválido.", nameof(email));
+
         if (await _repo.ExistsByDocumentAsync(documentType, normalizedDoc, ct))
             throw new DuplicateClientException($"El cliente con {documentType} {normalizedDoc} ya existe en el sistema.");
 
@@ -76,6 +79,9 @@ public sealed class ClientService
         var normalizedDoc = documentNumber.Trim();
         var normalizedEmail = email.Trim().ToLowerInvariant();
         var normalizedPhone = NormalizePhone(phone);
+
+        if (!EmailValidator.IsValid(normalizedEmail))
+            throw new ArgumentException("Email inválido.", nameof(email));
 
         if (await _repo.ExistsByDocumentOtherAsync(id, documentType, normalizedDoc, ct))
             throw new DuplicateClientException($"Ya existe otro cliente con {documentType} {normalizedDoc}.");

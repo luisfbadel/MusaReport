@@ -19,6 +19,8 @@
     <None Remove="Views\ClientsPage.xaml" />
     <None Remove="Views\ExportPage.xaml" />
     <None Remove="Views\ProfessionalsPage.xaml" />
+    <None Remove="Views\ReportsCreatePage.xaml" />
+    <None Remove="Views\ReportsListPage.xaml" />
     <None Remove="Views\ReportsPage.xaml" />
     <None Remove="Views\ShellPage.xaml" />
   </ItemGroup>
@@ -63,6 +65,16 @@
     <ProjectReference Include="..\MusaReport.Application\MusaReport.Application.csproj" />
     <ProjectReference Include="..\MusaReport.Domain\MusaReport.Domain.csproj" />
     <ProjectReference Include="..\MusaReport.Infrastructure\MusaReport.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\ReportsListPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\ReportsCreatePage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <ItemGroup>
     <Page Update="Views\ServicesCatalogPage.xaml">

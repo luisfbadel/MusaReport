@@ -11,7 +11,8 @@ public sealed class ServiceCatalog
     public decimal Price { get; set; }              
 
     public string? Category { get; set; }                     
-    public bool IsActive { get; set; } = true;               
+    public bool IsActive { get; set; } = true;
 
-    public override string ToString() => Name;
+    public override string ToString()
+           => string.IsNullOrWhiteSpace(Category) ? Name : $"{Name} ({Category})";
 }

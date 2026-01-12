@@ -2,45 +2,7 @@
     x:Class="MusaReport.Presentation.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
     Title="MusaReport">
 
-    <Grid x:Name="RootGrid">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="LeftColumn" Width="260"/>
-            <ColumnDefinition Width="6"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-
-        <controls:NavigationView x:Name="Nav"
-                                 Grid.Column="0"
-                                 PaneDisplayMode="Left"
-                                 IsBackButtonVisible="Collapsed"
-                                 IsSettingsVisible="False"
-                                 CompactPaneLength="56"
-                                 OpenPaneLength="260"
-                                 PaneOpened="Nav_PaneOpened"
-                                 PaneClosed="Nav_PaneClosed"
-                                 SelectionChanged="Nav_SelectionChanged">
-
-            <controls:NavigationView.MenuItems>
-                <controls:NavigationViewItem Content="Reportes" Tag="reports" Icon="Calendar"/>
-                <controls:NavigationViewItem Content="Profesionales" Tag="professionals" Icon="People"/>
-                <controls:NavigationViewItem Content="Clientes" Tag="clients" Icon="Contact"/>
-                <controls:NavigationViewItem Content="Servicios" Tag="services" Icon="List"/>
-                <controls:NavigationViewItem Content="Exportar" Tag="export" Icon="Save"/>
-            </controls:NavigationView.MenuItems>
-        </controls:NavigationView>
-
-        <!-- Handle para drag -->
-        <Border x:Name="DragHandle"
-                Grid.Column="1"
-                Background="{ThemeResource SystemControlForegroundBaseLowBrush}"
-                Opacity="0.35"
-                PointerPressed="DragHandle_PointerPressed"
-                PointerMoved="DragHandle_PointerMoved"
-                PointerReleased="DragHandle_PointerReleased"/>
-
-        <Frame x:Name="ContentFrame" Grid.Column="2"/>
-    </Grid>
+    <Frame x:Name="RootFrame"/>
 </Window>

@@ -10,6 +10,8 @@ public sealed class MusaReportDbContext : DbContext
     public DbSet<Professional> Professionals => Set<Professional>();
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<ServiceCatalog> ServiceCatalogs => Set<ServiceCatalog>();
+    public DbSet<ReportEntry> ReportEntries => Set<ReportEntry>();
+    public DbSet<ReportEntryServiceCatalog> ReportEntryServices => Set<ReportEntryServiceCatalog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,6 +79,28 @@ public sealed class MusaReportDbContext : DbContext
 
             e.HasIndex(x => x.Name);
             e.HasIndex(x => x.Category);
+        });
+
+        modelBuilder.Entity<ReportEntry>(e =>
+        {
+            e.HasKey(x => x.Id);
+
+            e.HasMany(x => x.Services)
+             .WithOne(x => x.ReportEntry)
+             .HasForeignKey(x => x.ReportEntryId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            e.Property(x => x.TotalValue).HasPrecision(18, 2);
+
+            e.HasIndex(x => x.ServiceDate);
+            e.HasIndex(x => x.CreatedAt);
+        });
+
+        modelBuilder.Entity<ReportEntryServiceCatalog>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.PriceSnapshot).HasPrecision(18, 2);
+            e.Property(x => x.ServiceNameSnapshot).HasMaxLength(200);
         });
     }
 }

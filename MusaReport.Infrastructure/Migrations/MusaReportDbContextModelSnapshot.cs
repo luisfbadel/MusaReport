@@ -145,6 +145,83 @@ namespace MusaReport.Infrastructure.Migrations
                     b.ToTable("Professionals", (string)null);
                 });
 
+            modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("BookingSource")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ProfessionalId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("ServiceDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("TotalDurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("ServiceDate");
+
+                    b.ToTable("ReportEntries");
+                });
+
+            modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntryServiceCatalog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("DurationMinutesSnapshot")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PriceSnapshot")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("ReportEntryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ServiceCatalogId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ServiceNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportEntryId");
+
+                    b.ToTable("ReportEntryServices");
+                });
+
             modelBuilder.Entity("MusaReport.Domain.Entities.ServiceCatalog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -180,6 +257,22 @@ namespace MusaReport.Infrastructure.Migrations
                     b.HasIndex("Name");
 
                     b.ToTable("ServiceCatalogs", (string)null);
+                });
+
+            modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntryServiceCatalog", b =>
+                {
+                    b.HasOne("MusaReport.Domain.Entities.ReportEntry", "ReportEntry")
+                        .WithMany("Services")
+                        .HasForeignKey("ReportEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ReportEntry");
+                });
+
+            modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntry", b =>
+                {
+                    b.Navigation("Services");
                 });
 #pragma warning restore 612, 618
         }

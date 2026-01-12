@@ -21,6 +21,11 @@ public sealed class EfProfessionalRepository : IProfessionalRepository
             .ThenBy(x => x.LastName2)
             .ToListAsync(ct);
 
+    public async Task<Professional?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        => await _db.Professionals
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+
     public async Task AddAsync(Professional professional, CancellationToken ct = default)
     {
         _db.Professionals.Add(professional);

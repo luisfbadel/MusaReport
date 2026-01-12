@@ -1,0 +1,381 @@
+<Page
+    x:Class="MusaReport.Presentation.Views.ReportsCreatePage"
+    x:Name="RootPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:mui="using:Microsoft.UI.Xaml.Controls"
+    mc:Ignorable="d">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Padding="16"
+              HorizontalAlignment="Stretch">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0"
+                       Text="Crear registro"
+                       FontSize="24"
+                       FontWeight="SemiBold"
+                       Margin="0,0,0,12"/>
+
+            <!-- Card contenedora grande -->
+            <Border Grid.Row="1"
+                    HorizontalAlignment="Stretch"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="16">
+
+                <!-- Ocupar ~95% del ancho del host, sin centrar el contenido -->
+                <Grid HorizontalAlignment="Stretch"
+                      MaxWidth="1400">
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Top dropdowns -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Selected services -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Bottom left block -->
+                    </Grid.RowDefinitions>
+
+                    <!-- ===== TOP (ocupa todo el ancho) ===== -->
+                    <Grid Grid.Row="0" RowSpacing="14" HorizontalAlignment="Stretch">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Profesional -->
+                        <StackPanel Grid.Row="0" Spacing="6" HorizontalAlignment="Stretch">
+                            <TextBlock Text="Profesional" Opacity="0.75"/>
+
+                            <Button x:Name="ProDrop"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Click="ProDrop_Click">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="{Binding SelectedProfessionalText}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Opacity="0.95"/>
+
+                                    <FontIcon Grid.Column="1" Glyph=""/>
+                                </Grid>
+
+                                <Button.Flyout>
+                                    <Flyout x:Name="ProFlyout" Placement="Bottom" Opening="ProFlyout_Opening">
+                                        <Grid Width="520" RowSpacing="10">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+
+                                            <TextBox x:Name="ProSearchBox"
+                                                     Grid.Row="0"
+                                                     PlaceholderText="Buscar profesional (nombre, doc, email, celular)..."
+                                                     Text="{Binding ProfessionalSearch, Mode=TwoWay}"
+                                                     TextChanged="ProSearchBox_TextChanged"/>
+
+                                            <ListView Grid.Row="1"
+                                                      ItemsSource="{Binding ProfessionalSuggestions}"
+                                                      IsItemClickEnabled="True"
+                                                      ItemClick="ProList_ItemClick"
+                                                      MaxHeight="260"
+                                                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                                <ListView.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Spacing="2" Padding="6">
+                                                            <TextBlock Text="{Binding FullName}" FontSize="14"/>
+                                                            <TextBlock Opacity="0.75" FontSize="12"
+                                                                       Text="{Binding DocumentNumber}"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ListView.ItemTemplate>
+                                            </ListView>
+                                        </Grid>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Cliente -->
+                        <StackPanel Grid.Row="1" Spacing="6" HorizontalAlignment="Stretch">
+                            <TextBlock Text="Cliente" Opacity="0.75"/>
+
+                            <Grid ColumnSpacing="10" HorizontalAlignment="Stretch">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button x:Name="ClientDrop"
+                                        Grid.Column="0"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch"
+                                        Click="ClientDrop_Click">
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Text="{Binding SelectedClientText}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Opacity="0.95"/>
+
+                                        <FontIcon Grid.Column="1" Glyph=""/>
+                                    </Grid>
+
+                                    <Button.Flyout>
+                                        <Flyout x:Name="ClientFlyout" Placement="Bottom" Opening="ClientFlyout_Opening">
+                                            <Grid Width="520" RowSpacing="10">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="*"/>
+                                                </Grid.RowDefinitions>
+
+                                                <TextBox x:Name="ClientSearchBox"
+                                                         Grid.Row="0"
+                                                         PlaceholderText="Buscar cliente (nombre, doc, email, celular)..."
+                                                         Text="{Binding ClientSearch, Mode=TwoWay}"
+                                                         TextChanged="ClientSearchBox_TextChanged"/>
+
+                                                <ListView Grid.Row="1"
+                                                          ItemsSource="{Binding ClientSuggestions}"
+                                                          IsItemClickEnabled="True"
+                                                          ItemClick="ClientList_ItemClick"
+                                                          MaxHeight="260"
+                                                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                                    <ListView.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Spacing="2" Padding="6">
+                                                                <TextBlock Text="{Binding FullName}" FontSize="14"/>
+                                                                <TextBlock Opacity="0.75" FontSize="12"
+                                                                           Text="{Binding DocumentNumber}"/>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ListView.ItemTemplate>
+                                                </ListView>
+                                            </Grid>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+
+                                <Button Grid.Column="1"
+                                        Content="Cliente nuevo"
+                                        Command="{Binding GoToNewClientCommand}"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Servicios -->
+                        <StackPanel Grid.Row="2" Spacing="6" HorizontalAlignment="Stretch">
+                            <TextBlock Text="Servicios" Opacity="0.75"/>
+
+                            <Button x:Name="ServiceDrop"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Click="ServiceDrop_Click">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Seleccionar servicios..."
+                                               Opacity="0.95"/>
+
+                                    <FontIcon Grid.Column="1" Glyph=""/>
+                                </Grid>
+
+                                <Button.Flyout>
+                                    <Flyout x:Name="ServiceFlyout" Placement="Bottom" Opening="ServiceFlyout_Opening">
+                                        <Grid Width="520" RowSpacing="10">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+
+                                            <TextBox x:Name="ServiceSearchBox"
+                                                     Grid.Row="0"
+                                                     PlaceholderText="Buscar servicio (nombre o categoría)..."
+                                                     Text="{Binding ServiceSearch, Mode=TwoWay}"
+                                                     TextChanged="ServiceSearchBox_TextChanged"/>
+
+                                            <ListView Grid.Row="1"
+                                                      ItemsSource="{Binding ServiceSuggestions}"
+                                                      IsItemClickEnabled="True"
+                                                      ItemClick="ServiceList_ItemClick"
+                                                      MaxHeight="260"
+                                                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                                <ListView.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Spacing="2" Padding="6">
+                                                            <TextBlock Text="{Binding Name}" FontSize="14"/>
+                                                            <TextBlock Opacity="0.75" FontSize="12"
+                                                                       Text="{Binding Category}"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ListView.ItemTemplate>
+                                            </ListView>
+                                        </Grid>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- ===== Servicios seleccionados (debajo del dropdown, NO a la derecha) ===== -->
+                    <StackPanel Grid.Row="1" Spacing="6" Margin="0,14,0,0">
+                        <TextBlock Text="Servicios seleccionados" Opacity="0.75"/>
+
+                        <ListView ItemsSource="{Binding SelectedServices}"
+                                  MaxHeight="220"
+                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnSpacing="10" Padding="6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{Binding Name}" FontSize="14"/>
+                                            <TextBlock Opacity="0.75" FontSize="12"
+                                                       Text="{Binding DurationMinutes}"/>
+                                            <TextBlock Opacity="0.75" FontSize="12"
+                                                       Text="{Binding Price}"/>
+                                        </StackPanel>
+
+                                        <Button Grid.Column="1"
+                                                Content="Quitar"
+                                                VerticalAlignment="Center"
+                                                Command="{Binding DataContext.RemoveServiceCommand, ElementName=RootPage}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+
+                    <!-- ===== BLOQUE DE ABAJO (alineado a la izquierda y angosto) ===== -->
+                    <Grid Grid.Row="2"
+                          Margin="0,14,0,0"
+                          HorizontalAlignment="Left"
+                          MaxWidth="620"
+                          RowSpacing="14">
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <!-- Totales -->
+                            <RowDefinition Height="Auto"/>
+                            <!-- Pago/Reserva -->
+                            <RowDefinition Height="Auto"/>
+                            <!-- Fecha/Hora -->
+                            <RowDefinition Height="Auto"/>
+                            <!-- Error -->
+                            <RowDefinition Height="Auto"/>
+                            <!-- Guardar -->
+                        </Grid.RowDefinitions>
+
+                        <!-- Totales -->
+                        <Grid Grid.Row="0" ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="Duración total" Opacity="0.75"/>
+                                <TextBlock Text="{Binding TotalMinutesText}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="Valor total" Opacity="0.75"/>
+                                <TextBlock Text="{Binding TotalValueText}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Spacing="2">
+                                <TextBlock Text="Hora fin" Opacity="0.75"/>
+                                <TextBlock Text="{Binding EndTimeText}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Pago / Reserva -->
+                        <Grid Grid.Row="1" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <TextBlock Text="Método de pago" Opacity="0.75"/>
+                                <ComboBox ItemsSource="{Binding PaymentMethodOptions}"
+                                          DisplayMemberPath="Display"
+                                          SelectedItem="{Binding SelectedPaymentMethodOption, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Text="Lugar de reserva" Opacity="0.75"/>
+                                <ComboBox ItemsSource="{Binding BookingSourceOptions}"
+                                          DisplayMemberPath="Display"
+                                          SelectedItem="{Binding SelectedBookingSourceOption, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Fecha / Hora -->
+                        <Grid Grid.Row="2" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="6">
+                                <TextBlock Text="Fecha" Opacity="0.75"/>
+                                <CalendarDatePicker Date="{Binding SelectedDate, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="6">
+                                <TextBlock Text="Hora inicio" Opacity="0.75"/>
+                                <TimePicker Time="{Binding StartTime, Mode=TwoWay}"/>
+                            </StackPanel>
+
+                            <Button Grid.Column="2"
+                                    VerticalAlignment="Bottom"
+                                    Content="Hoy"
+                                    Command="{Binding SetTodayCommand}"/>
+                        </Grid>
+
+                        <!-- Error -->
+                        <TextBlock Grid.Row="3"
+                                   Text="{Binding ErrorMessage}"
+                                   Foreground="Tomato"
+                                   TextWrapping="Wrap"/>
+
+                        <!-- Guardar (confirmación garantizada) -->
+                        <Button Grid.Row="4"
+                                Content="Guardar"
+                                Click="Save_Click"
+                                IsEnabled="{Binding CanSave}"
+                                HorizontalAlignment="Left"
+                                MinWidth="160"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Page>

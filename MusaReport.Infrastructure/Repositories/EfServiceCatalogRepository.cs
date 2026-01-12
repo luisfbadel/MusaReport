@@ -18,6 +18,11 @@ public sealed class EfServiceCatalogRepository : IServiceCatalogRepository
             .ThenBy(x => x.Name)
             .ToListAsync(ct);
 
+    public async Task<ServiceCatalog?> GetByIdAsync(Guid id, CancellationToken ct = default)
+        => await _db.ServiceCatalogs
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+
     public async Task AddAsync(ServiceCatalog service, CancellationToken ct = default)
     {
         _db.ServiceCatalogs.Add(service);

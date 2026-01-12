@@ -6,6 +6,7 @@ namespace MusaReport.Application.Ports;
 public interface IClientRepository
 {
     Task<IReadOnlyList<Client>> GetAllAsync(CancellationToken ct = default);
+    Task<Client?> GetByIdAsync(Guid id, CancellationToken ct = default);
     Task AddAsync(Client client, CancellationToken ct = default);
     Task UpdateAsync(Client client, CancellationToken ct = default);
     Task DeleteAsync(Guid id, CancellationToken ct = default);
