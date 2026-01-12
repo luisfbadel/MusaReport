@@ -27,4 +27,13 @@ public sealed class EfReportRepository : IReportRepository
             .ThenByDescending(x => x.StartTime)
             .ToListAsync(ct);
     }
+
+    public Task<bool> HasOverlapAsync(Guid professionalId, DateOnly date, TimeOnly newStart, TimeOnly newEnd, CancellationToken ct = default)
+    {
+        return _db.ReportEntries.AnyAsync(r =>
+            r.ProfessionalId == professionalId &&
+            r.ServiceDate == date &&
+            r.StartTime < newEnd &&
+            newStart < r.EndTime, ct);
+    }
 }

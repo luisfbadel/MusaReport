@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
 using MusaReport.Presentation.Services;
-using MusaReport.Presentation.Views;
 
 namespace MusaReport.Presentation.Views;
 
@@ -15,7 +14,7 @@ public sealed partial class ShellPage : Page
 
         _nav = App.Host.Services.GetRequiredService<INavigationService>();
 
-        // AQUÍ conectas el navigator: navegar por tag SIEMPRE actualiza el SelectedItem
+        // Conecta el navigator
         _nav.SetNavigator(NavigateByTag);
 
         // Default: Crear registro
@@ -32,7 +31,7 @@ public sealed partial class ShellPage : Page
 
     private void NavigateByTag(string tag)
     {
-        // 1) marcar el item en el menú
+        // marcar el item en el menú (solo si existe)
         foreach (var mi in Nav.MenuItems)
         {
             if (mi is NavigationViewItem nvi && (nvi.Tag?.ToString() == tag))
@@ -42,15 +41,15 @@ public sealed partial class ShellPage : Page
             }
         }
 
-        // 2) navegar
+        // navegar
         switch (tag)
         {
             case "reports_create":
                 ContentFrame.Navigate(typeof(ReportsCreatePage));
                 break;
 
-            case "reports_view":
-                ContentFrame.Navigate(typeof(ReportsListPage)); 
+            case "reports_list":
+                ContentFrame.Navigate(typeof(ReportListPage));
                 break;
 
             case "professionals":

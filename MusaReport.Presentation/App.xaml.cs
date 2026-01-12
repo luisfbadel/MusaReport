@@ -8,6 +8,7 @@ using MusaReport.Application.Services;
 using MusaReport.Infrastructure.Repositories;
 using MusaReport.Infrastructure.Storage;
 using MusaReport.Presentation.Services;
+using MusaReport.Presentation.ViewModels;
 using System;
 
 using WinUIApplication = Microsoft.UI.Xaml.Application;
@@ -53,10 +54,11 @@ public partial class App : WinUIApplication
                 services.AddSingleton<ReportService>();
 
                 // View Models
-                services.AddTransient<ViewModels.ProfessionalsViewModel>();
-                services.AddTransient<ViewModels.ClientsViewModel>();
-                services.AddTransient<ViewModels.ServicesViewModel>();
-                services.AddTransient<ViewModels.ReportsCreateViewModel>();
+                services.AddTransient<ProfessionalsViewModel>();
+                services.AddTransient<ClientsViewModel>();
+                services.AddTransient<ServicesViewModel>();
+                services.AddTransient<ReportsCreateViewModel>();
+                services.AddTransient<ReportListViewModel>();
 
                 services.AddTransient<MainWindow>();
             })
