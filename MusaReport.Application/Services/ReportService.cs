@@ -28,6 +28,7 @@ public sealed class ReportService
             throw new ArgumentException("Debe seleccionar al menos un servicio.");
 
         var selected = new List<ServiceCatalog>();
+
         foreach (var id in req.ServiceCatalogIds.Distinct())
         {
             var item = await _services.GetByIdAsync(id, ct);
@@ -76,7 +77,10 @@ public sealed class ReportService
 
             Services = selected.Select(s => new ReportEntryServiceCatalog
             {
-                ServiceCatalogId = s.Id
+                ServiceCatalogId = s.Id,
+                ServiceNameSnapshot = s.Name,
+                DurationMinutesSnapshot = s.DurationMinutes,
+                PriceSnapshot = s.Price
             }).ToList()
         };
 

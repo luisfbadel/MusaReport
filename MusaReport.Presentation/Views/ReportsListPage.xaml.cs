@@ -13,7 +13,6 @@ public sealed partial class ReportListPage : Page
         InitializeComponent();
         ViewModel = App.Host.Services.GetRequiredService<ReportListViewModel>();
         DataContext = ViewModel;
-
         Loaded += async (_, __) => await ViewModel.LoadAsync();
     }
 }

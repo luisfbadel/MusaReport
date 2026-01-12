@@ -18,22 +18,21 @@ public sealed class EfReportRepository : IReportRepository
     }
 
     public async Task<IReadOnlyList<ReportEntry>> GetByDateRangeAsync(DateOnly from, DateOnly to, CancellationToken ct = default)
-    {
-        return await _db.ReportEntries
+        => await _db.ReportEntries
             .AsNoTracking()
             .Include(x => x.Services)
             .Where(x => x.ServiceDate >= from && x.ServiceDate <= to)
             .OrderByDescending(x => x.ServiceDate)
             .ThenByDescending(x => x.StartTime)
             .ToListAsync(ct);
-    }
 
     public Task<bool> HasOverlapAsync(Guid professionalId, DateOnly date, TimeOnly newStart, TimeOnly newEnd, CancellationToken ct = default)
-    {
-        return _db.ReportEntries.AnyAsync(r =>
-            r.ProfessionalId == professionalId &&
-            r.ServiceDate == date &&
-            r.StartTime < newEnd &&
-            newStart < r.EndTime, ct);
-    }
+        => _db.ReportEntries
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.ProfessionalId == professionalId &&
+                x.ServiceDate == date &&
+                x.StartTime < newEnd &&
+                x.EndTime > newStart,
+                ct);
 }

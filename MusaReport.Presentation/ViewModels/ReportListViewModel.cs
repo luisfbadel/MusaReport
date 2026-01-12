@@ -2,6 +2,8 @@
 using CommunityToolkit.Mvvm.Input;
 using MusaReport.Application.Services;
 using MusaReport.Domain.Entities;
+using MusaReport.Presentation.Common;
+using MusaReport.Presentation.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -21,24 +23,14 @@ public enum ReportRangePreset
 
 public sealed record Option<T>(T Value, string Display);
 
-public sealed class ReportListRow
-{
-    public string Date { get; init; } = "";
-    public string Start { get; init; } = "";
-    public string End { get; init; } = "";
-    public string Professional { get; init; } = "";
-    public string Client { get; init; } = "";
-    public string Services { get; init; } = "";
-    public string Duration { get; init; } = "";
-    public string Total { get; init; } = "";
-    public string Payment { get; init; } = "";
-    public string Booking { get; init; } = "";
-    public string CreatedAt { get; init; } = "";
-}
-
 public partial class ReportListViewModel : ObservableObject
 {
     private readonly ReportService _reports;
+    private readonly ProfessionalService _professionals;
+    private readonly ClientService _clients;
+
+    private Dictionary<Guid, string> _proNames = new();
+    private Dictionary<Guid, string> _clientNames = new();
 
     [ObservableProperty] private string? errorMessage;
 
@@ -64,9 +56,15 @@ public partial class ReportListViewModel : ObservableObject
 
     private bool _suppressAutoSwitch;
 
-    public ReportListViewModel(ReportService reports)
+    public ReportListViewModel(
+        ReportService reports,
+        ProfessionalService professionals,
+        ClientService clients)
     {
         _reports = reports;
+        _professionals = professionals;
+        _clients = clients;
+
         SelectedFilterOption = FilterOptions[0];
         ApplyPresetDates(ReportRangePreset.Today);
     }
@@ -74,11 +72,22 @@ public partial class ReportListViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadAsync()
     {
-        if (SelectedFilterOption is null)
-            SelectedFilterOption = FilterOptions[0];
+        ErrorMessage = null;
 
-        ApplyPresetDates(SelectedFilterOption.Value);
-        await RefreshAsync();
+        try
+        {
+            var pros = await _professionals.GetAllAsync();
+            _proNames = pros.ToDictionary(x => x.Id, x => x.FullName);
+
+            var clients = await _clients.GetAllAsync();
+            _clientNames = clients.ToDictionary(x => x.Id, x => x.FullName);
+
+            await RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
     }
 
     [RelayCommand]
@@ -88,6 +97,9 @@ public partial class ReportListViewModel : ObservableObject
 
         try
         {
+            if (SelectedFilterOption is null)
+                SelectedFilterOption = FilterOptions[0];
+
             var from = DateOnly.FromDateTime(FromDate.DateTime.Date);
             var to = DateOnly.FromDateTime(ToDate.DateTime.Date);
 
@@ -99,12 +111,13 @@ public partial class ReportListViewModel : ObservableObject
 
             ResultsTitle = $"Registros: {from:yyyy-MM-dd} → {to:yyyy-MM-dd}";
 
-            // OJO: este método debe existir en tu ReportService.
             var list = await _reports.GetByDateRangeAsync(from, to);
 
             Rows.Clear();
             foreach (var r in list.OrderByDescending(x => x.ServiceDate).ThenByDescending(x => x.StartTime))
                 Rows.Add(Map(r));
+
+            ApplyPresetDates(SelectedFilterOption.Value);
         }
         catch (Exception ex)
         {
@@ -115,7 +128,6 @@ public partial class ReportListViewModel : ObservableObject
     partial void OnSelectedFilterOptionChanged(Option<ReportRangePreset>? value)
     {
         if (value is null) return;
-
         ApplyPresetDates(value.Value);
         _ = RefreshAsync();
     }
@@ -136,7 +148,7 @@ public partial class ReportListViewModel : ObservableObject
 
     private void SwitchToCustomRangeIfNeeded()
     {
-        if (SelectedFilterOption?.Value is ReportRangePreset.CustomRange)
+        if (SelectedFilterOption?.Value == ReportRangePreset.CustomRange)
             return;
 
         SelectedFilterOption = FilterOptions.First(x => x.Value == ReportRangePreset.CustomRange);
@@ -149,7 +161,8 @@ public partial class ReportListViewModel : ObservableObject
         try
         {
             var now = DateTime.Now;
-            var today = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, TimeSpan.Zero);
+            var offset = DateTimeOffset.Now.Offset;
+            var today = new DateTimeOffset(now.Year, now.Month, now.Day, 0, 0, 0, offset);
 
             switch (preset)
             {
@@ -161,13 +174,13 @@ public partial class ReportListViewModel : ObservableObject
                     break;
 
                 case ReportRangePreset.ThisWeek:
-                    var dow = (int)now.DayOfWeek; // Sunday=0
+                    var dow = (int)now.DayOfWeek;
                     var mondayDelta = dow == 0 ? -6 : (1 - dow);
                     var monday = now.Date.AddDays(mondayDelta);
                     var sunday = monday.AddDays(6);
 
-                    FromDate = new DateTimeOffset(monday);
-                    ToDate = new DateTimeOffset(sunday);
+                    FromDate = new DateTimeOffset(monday, offset);
+                    ToDate = new DateTimeOffset(sunday, offset);
 
                     RangeLabel = "Semana";
                     RangeValue = $"{monday:dd MMM} - {sunday:dd MMM yyyy}";
@@ -177,8 +190,8 @@ public partial class ReportListViewModel : ObservableObject
                     var first = new DateTime(now.Year, now.Month, 1);
                     var last = first.AddMonths(1).AddDays(-1);
 
-                    FromDate = new DateTimeOffset(first);
-                    ToDate = new DateTimeOffset(last);
+                    FromDate = new DateTimeOffset(first, offset);
+                    ToDate = new DateTimeOffset(last, offset);
 
                     RangeLabel = "Mes";
                     RangeValue = first.ToString("MMMM yyyy", CultureInfo.CurrentCulture);
@@ -196,12 +209,12 @@ public partial class ReportListViewModel : ObservableObject
         }
     }
 
-    private static ReportListRow Map(ReportEntry r)
+    private ReportListRow Map(ReportEntry r)
     {
         static string To12h(TimeOnly t)
         {
             var dt = DateTime.Today.Add(t.ToTimeSpan());
-            var s = dt.ToString("h:mm tt", CultureInfo.InvariantCulture); // 3:30 PM
+            var s = dt.ToString("h:mm tt", CultureInfo.InvariantCulture);
             return s.Replace("AM", "a. m.").Replace("PM", "p. m.");
         }
 
@@ -214,24 +227,31 @@ public partial class ReportListViewModel : ObservableObject
             return $"{h} h {m} min";
         }
 
-        // SIN navegación ServiceCatalog: mostramos cantidad
-        var servicesText = r.Services is null || r.Services.Count == 0
+        var proName = _proNames.TryGetValue(r.ProfessionalId, out var pn) ? pn : r.ProfessionalId.ToString();
+        var clientName = _clientNames.TryGetValue(r.ClientId, out var cn) ? cn : r.ClientId.ToString();
+
+        var services = r.Services is null || r.Services.Count == 0
             ? ""
-            : $"{r.Services.Count} servicio(s)";
+            : string.Join(", ",
+                r.Services.Select(s => s.ServiceNameSnapshot)
+                          .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+        if (string.IsNullOrWhiteSpace(services) && r.Services?.Count > 0)
+            services = $"{r.Services.Count} servicio(s)";
 
         return new ReportListRow
         {
-            Date = r.ServiceDate.ToString("yyyy-MM-dd"),
-            Start = To12h(r.StartTime),
-            End = To12h(r.EndTime),
-            Professional = r.ProfessionalId.ToString(),
-            Client = r.ClientId.ToString(),
-            Services = servicesText,
+            Date = r.ServiceDate.ToDateTime(TimeOnly.MinValue),
+            DateText = r.ServiceDate.ToString("yyyy-MM-dd"),
+            Professional = proName,
+            Client = clientName,
+            Services = services,
+            StartTime = To12h(r.StartTime),
+            EndTime = To12h(r.EndTime),
             Duration = DurationHm(r.TotalDurationMinutes),
-            Total = $"$ {r.TotalValue:N0} COP",
-            Payment = r.PaymentMethod.ToString(),
-            Booking = r.BookingSource.ToString(),
-            CreatedAt = r.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+            TotalValue = $"$ {r.TotalValue:N0} COP",
+            PaymentMethod = r.PaymentMethod.ToSpanish(),
+            BookingSource = r.BookingSource.ToSpanish()
         };
     }
 }
