@@ -1,15 +1,15 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.UI.Xaml;
-using System.IO;
-using Windows.Storage;
-
-using WinUIApplication = Microsoft.UI.Xaml.Application;
-
 using MusaReport.Application.Ports;
 using MusaReport.Application.Services;
 using MusaReport.Infrastructure.Repositories;
 using MusaReport.Infrastructure.Storage;
+using System;
+
+using WinUIApplication = Microsoft.UI.Xaml.Application;
 
 namespace MusaReport.Presentation;
 
@@ -24,23 +24,30 @@ public partial class App : WinUIApplication
 
         Host = Microsoft.Extensions.Hosting.Host
             .CreateDefaultBuilder()
-            .ConfigureServices(services =>
+            .ConfigureAppConfiguration((ctx, cfg) =>
             {
-                var basePath = Path.Combine(ApplicationData.Current.LocalFolder.Path, "data");
+                cfg.SetBasePath(AppContext.BaseDirectory);
+                cfg.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+                cfg.AddEnvironmentVariables();
+            })
+            .ConfigureServices((context, services) =>
+            {
+                var cs = context.Configuration.GetConnectionString("MusaReportDb")
+                         ?? throw new InvalidOperationException("Missing ConnectionStrings:MusaReportDb in appsettings.json");
 
-                services.AddSingleton(new JsonFileStore(basePath));
+                services.AddDbContext<MusaReportDbContext>(opt => opt.UseSqlServer(cs));
 
                 // Repositories
-                services.AddSingleton<IProfessionalRepository, JsonProfessionalRepository>();
-                services.AddSingleton<IClientRepository, JsonClientRepository>();
-                services.AddSingleton<IServiceRepository, JsonServiceRepository>();
+                services.AddScoped<IProfessionalRepository, EfProfessionalRepository>();
+                services.AddScoped<IClientRepository, EfClientRepository>();
+                services.AddScoped<IServiceCatalogRepository, EfServiceCatalogRepository>();
 
                 // Services
-                services.AddSingleton<ProfessionalService>();
-                services.AddSingleton<ClientService>();
-                services.AddSingleton<ServiceCatalogService>();
+                services.AddScoped<ProfessionalService>();
+                services.AddScoped<ClientService>();
+                services.AddScoped<ServiceCatalogService>();
 
-                //View Models
+                // View Models
                 services.AddTransient<ViewModels.ProfessionalsViewModel>();
                 services.AddTransient<ViewModels.ClientsViewModel>();
                 services.AddTransient<ViewModels.ServicesViewModel>();
@@ -48,6 +55,10 @@ public partial class App : WinUIApplication
                 services.AddTransient<MainWindow>();
             })
             .Build();
+
+        using var scope = Host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<MusaReportDbContext>();
+        db.Database.Migrate();
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)

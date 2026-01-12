@@ -1,4 +1,5 @@
-﻿using MusaReport.Domain.Enums;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using MusaReport.Domain.Enums;
 
 namespace MusaReport.Domain.Entities;
 
@@ -6,17 +7,21 @@ public sealed class Client
 {
     public Guid Id { get; init; } = Guid.NewGuid();
 
-    public string FirstName { get; set; } = string.Empty;   
-    public string? MiddleName { get; set; }                 
+    public string FirstName { get; set; } = string.Empty;
+    public string? MiddleName { get; set; }
 
-    public string LastName1 { get; set; } = string.Empty;   
-    public string? LastName2 { get; set; }                 
+    public string LastName1 { get; set; } = string.Empty;
+    public string? LastName2 { get; set; }
 
-    public DocumentType DocumentType { get; set; }          
-    public string DocumentNumber { get; set; } = string.Empty; 
+    public DocumentType DocumentType { get; set; }
+    public string DocumentNumber { get; set; } = string.Empty;
 
-    public string? Address { get; set; }                    
+    public string Email { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
 
+    public string? Address { get; set; }
+
+    [NotMapped]
     public string FullName =>
         string.Join(" ",
             new[] { FirstName, MiddleName, LastName1, LastName2 }

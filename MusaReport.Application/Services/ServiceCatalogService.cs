@@ -6,9 +6,9 @@ namespace MusaReport.Application.Services;
 
 public sealed class ServiceCatalogService
 {
-    private readonly IServiceRepository _repo;
+    private readonly IServiceCatalogRepository _repo;
 
-    public ServiceCatalogService(IServiceRepository repo) => _repo = repo;
+    public ServiceCatalogService(IServiceCatalogRepository repo) => _repo = repo;
 
     public Task<IReadOnlyList<ServiceCatalog>> GetAllAsync(CancellationToken ct = default)
         => _repo.GetAllAsync(ct);
@@ -31,9 +31,6 @@ public sealed class ServiceCatalogService
             throw new ArgumentException("El precio no puede ser negativo.", nameof(price));
 
         var normalizedName = TextNormalizer.NormalizeName(name);
-
-        if (await _repo.ExistsByNameAsync(normalizedName, ct))
-            throw new ArgumentException($"El servicio \"{normalizedName}\" ya existe.");
 
         var item = new ServiceCatalog
         {

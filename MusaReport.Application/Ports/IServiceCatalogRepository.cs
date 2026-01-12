@@ -2,7 +2,7 @@
 
 namespace MusaReport.Application.Ports;
 
-public interface IServiceRepository
+public interface IServiceCatalogRepository
 {
     Task<IReadOnlyList<ServiceCatalog>> GetAllAsync(CancellationToken ct = default);
     Task AddAsync(ServiceCatalog service, CancellationToken ct = default);

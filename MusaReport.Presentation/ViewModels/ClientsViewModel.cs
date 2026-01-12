@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.WindowsAppSDK.Runtime.Packages;
 using MusaReport.Application.Exceptions;
 using MusaReport.Application.Services;
 using MusaReport.Domain.Entities;
@@ -30,6 +31,9 @@ public partial class ClientsViewModel : ObservableObject
     [ObservableProperty] private DocumentType selectedDocumentType = DocumentType.CC;
     [ObservableProperty] private string documentNumber = string.Empty;
 
+    [ObservableProperty] private string email = string.Empty;
+    [ObservableProperty] private string phone = string.Empty;
+
     [ObservableProperty] private string? address;
 
     [ObservableProperty] private string? errorMessage;
@@ -38,7 +42,6 @@ public partial class ClientsViewModel : ObservableObject
 
     [ObservableProperty] private string searchText = string.Empty;
     [ObservableProperty] private DocumentTypeOption? selectedDocumentTypeOption;
-
 
     public IReadOnlyList<DocumentTypeOption> DocumentTypeOptions { get; } = new List<DocumentTypeOption>
     {
@@ -52,7 +55,9 @@ public partial class ClientsViewModel : ObservableObject
     public bool CanAdd =>
         !string.IsNullOrWhiteSpace(FirstName) &&
         !string.IsNullOrWhiteSpace(LastName1) &&
-        !string.IsNullOrWhiteSpace(DocumentNumber);
+        !string.IsNullOrWhiteSpace(DocumentNumber) &&
+        !string.IsNullOrWhiteSpace(Email) &&
+        !string.IsNullOrWhiteSpace(Phone);
 
     public ClientsViewModel(ClientService service)
     {
@@ -64,6 +69,8 @@ public partial class ClientsViewModel : ObservableObject
     partial void OnFirstNameChanged(string value) => OnPropertyChanged(nameof(CanAdd));
     partial void OnLastName1Changed(string value) => OnPropertyChanged(nameof(CanAdd));
     partial void OnDocumentNumberChanged(string value) => OnPropertyChanged(nameof(CanAdd));
+    partial void OnEmailChanged(string value) => OnPropertyChanged(nameof(CanAdd));
+    partial void OnPhoneChanged(string value) => OnPropertyChanged(nameof(CanAdd));
 
     partial void OnSearchTextChanged(string value) => ApplyFilterAndSort();
 
@@ -84,7 +91,9 @@ public partial class ClientsViewModel : ObservableObject
         {
             query = query.Where(c =>
                 (c.FullName?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                (c.DocumentNumber?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
+                (c.DocumentNumber?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (c.Email?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (c.Phone?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false));
         }
 
         query = query
@@ -118,6 +127,8 @@ public partial class ClientsViewModel : ObservableObject
                 lastName2: LastName2,
                 documentType: SelectedDocumentType,
                 documentNumber: DocumentNumber,
+                email: Email,
+                phone: Phone,
                 address: Address);
 
             FirstName = "";
@@ -126,6 +137,8 @@ public partial class ClientsViewModel : ObservableObject
             LastName2 = null;
             SelectedDocumentTypeOption = DocumentTypeOptions.First(x => x.Value == DocumentType.CC);
             DocumentNumber = "";
+            Email = "";
+            Phone = "";
             Address = null;
 
             await LoadAsync();
@@ -154,5 +167,4 @@ public partial class ClientsViewModel : ObservableObject
         if (value is null) return;
         SelectedDocumentType = value.Value;
     }
-
 }

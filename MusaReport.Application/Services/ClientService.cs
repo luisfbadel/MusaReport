@@ -22,6 +22,8 @@ public sealed class ClientService
         string? lastName2,
         DocumentType documentType,
         string documentNumber,
+        string email,
+        string phone,
         string? address,
         CancellationToken ct = default)
     {
@@ -34,11 +36,24 @@ public sealed class ClientService
         if (string.IsNullOrWhiteSpace(documentNumber))
             throw new ArgumentException("Número de documento es obligatorio.", nameof(documentNumber));
 
-        if (await _repo.ExistsByDocumentAsync(documentType, documentNumber, ct))
-        {
-            throw new DuplicateClientException(
-                $"El cliente con {documentType} {documentNumber} ya existe en el sistema.");
-        }
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("Email es obligatorio.", nameof(email));
+
+        if (string.IsNullOrWhiteSpace(phone))
+            throw new ArgumentException("Celular es obligatorio.", nameof(phone));
+
+        var normalizedDoc = documentNumber.Trim();
+        var normalizedEmail = email.Trim().ToLowerInvariant();
+        var normalizedPhone = NormalizePhone(phone);
+
+        if (await _repo.ExistsByDocumentAsync(documentType, normalizedDoc, ct))
+            throw new DuplicateClientException($"El cliente con {documentType} {normalizedDoc} ya existe en el sistema.");
+
+        if (await _repo.ExistsByEmailAsync(normalizedEmail, ct))
+            throw new DuplicateClientException("Ya existe un cliente con ese email en el sistema.");
+
+        if (await _repo.ExistsByPhoneAsync(normalizedPhone, ct))
+            throw new DuplicateClientException("Ya existe un cliente con ese celular en el sistema.");
 
         var client = new Client
         {
@@ -47,7 +62,9 @@ public sealed class ClientService
             LastName1 = TextNormalizer.NormalizeName(lastName1),
             LastName2 = TextNormalizer.NormalizeOptionalName(lastName2),
             DocumentType = documentType,
-            DocumentNumber = documentNumber.Trim(),
+            DocumentNumber = normalizedDoc,
+            Email = normalizedEmail,
+            Phone = normalizedPhone,
             Address = string.IsNullOrWhiteSpace(address) ? null : address.Trim()
         };
 
@@ -56,4 +73,7 @@ public sealed class ClientService
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
         => _repo.DeleteAsync(id, ct);
+
+    private static string NormalizePhone(string phone)
+        => new string((phone ?? "").Where(char.IsDigit).ToArray());
 }
