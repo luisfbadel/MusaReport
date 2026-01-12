@@ -7,13 +7,16 @@
     xmlns:mui="using:Microsoft.UI.Xaml.Controls"
     mc:Ignorable="d">
 
-    <Grid Padding="16">
+    <Grid Padding="16" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Servicios" FontSize="24" FontWeight="SemiBold"/>
+        <TextBlock Grid.Row="0"
+                   Text="Servicios"
+                   FontSize="24"
+                   FontWeight="SemiBold"/>
 
         <Grid Grid.Row="1" Margin="0,12,0,0">
             <Grid.RowDefinitions>
@@ -22,7 +25,7 @@
             </Grid.RowDefinitions>
 
             <mui:Expander Grid.Row="0"
-                          Header="Formulario (Agregar / Editar)"
+                          Header="Formulario"
                           IsExpanded="True"
                           HorizontalAlignment="Stretch"
                           HorizontalContentAlignment="Stretch"
@@ -31,6 +34,7 @@
 
                 <Grid Padding="8" RowSpacing="10" VerticalAlignment="Top">
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
@@ -51,22 +55,26 @@
                         <TextBox Grid.Row="0" Grid.Column="0"
                                  PlaceholderText="Nombre del servicio *"
                                  Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 IsReadOnly="{Binding IsFormReadOnly}"
                                  HorizontalAlignment="Stretch"/>
 
                         <TextBox Grid.Row="0" Grid.Column="1"
                                  PlaceholderText="Categoría (opcional)"
                                  Text="{Binding Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 IsReadOnly="{Binding IsFormReadOnly}"
                                  HorizontalAlignment="Stretch"/>
 
                         <TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
                                  PlaceholderText="Descripción (opcional)"
                                  Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 IsReadOnly="{Binding IsFormReadOnly}"
                                  HorizontalAlignment="Stretch"/>
 
                         <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Vertical" Spacing="4">
                             <TextBlock Text="Duración (horas) *" Opacity="0.75"/>
                             <TextBox PlaceholderText="Ej: 0"
                                      Text="{Binding DurationHoursText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="{Binding IsFormReadOnly}"
                                      HorizontalAlignment="Stretch"/>
                         </StackPanel>
 
@@ -74,6 +82,7 @@
                             <TextBlock Text="Duración (minutos) *" Opacity="0.75"/>
                             <TextBox PlaceholderText="Ej: 30"
                                      Text="{Binding DurationMinutesPartText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="{Binding IsFormReadOnly}"
                                      HorizontalAlignment="Stretch"/>
                         </StackPanel>
 
@@ -81,20 +90,38 @@
                             <TextBlock Text="Precio (COP) *" Opacity="0.75"/>
                             <TextBox PlaceholderText="Ej: 10000"
                                      Text="{Binding PriceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="{Binding IsFormReadOnly}"
                                      HorizontalAlignment="Stretch"/>
                         </StackPanel>
                     </Grid>
 
-                    <StackPanel Grid.Row="1" Orientation="Vertical" Spacing="8">
-                        <TextBlock Text="{Binding ErrorMessage}"
-                                   Foreground="Tomato"
-                                   TextWrapping="Wrap"/>
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding ErrorMessage}"
+                               Foreground="Tomato"
+                               TextWrapping="Wrap"/>
 
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
                         <Button Content="Agregar"
                                 Command="{Binding AddCommand}"
                                 IsEnabled="{Binding CanAdd}"
-                                HorizontalAlignment="Left"
-                                MinWidth="140"/>
+                                MinWidth="140"
+                                Visibility="{Binding ShowAddButtonVisibility}"/>
+
+                        <Button Content="Guardar"
+                                Command="{Binding SaveCommand}"
+                                IsEnabled="{Binding CanSave}"
+                                MinWidth="140"
+                                Visibility="{Binding ShowSaveButtonVisibility}"/>
+
+                        <Button Content="Cancelar"
+                                Command="{Binding CancelEditCommand}"
+                                MinWidth="140"
+                                Visibility="{Binding ShowCancelEditButtonVisibility}"/>
+
+                        <Button Content="Salir"
+                                Command="{Binding ExitDetailsCommand}"
+                                MinWidth="140"
+                                Visibility="{Binding ShowExitButtonVisibility}"/>
                     </StackPanel>
                 </Grid>
             </mui:Expander>
@@ -121,7 +148,6 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
                         <TextBox PlaceholderText="Buscar por nombre o categoría..."
@@ -131,15 +157,14 @@
                         <Button Grid.Column="1"
                                 Content="Recargar"
                                 Command="{Binding LoadCommand}"/>
-
-                        <Button Grid.Column="2"
-                                Content="Eliminar seleccionado"
-                                Command="{Binding DeleteSelectedCommand}"/>
                     </Grid>
 
                     <ListView Grid.Row="1"
+                              x:Name="ServicesList"
                               ItemsSource="{Binding Services}"
                               SelectedItem="{Binding Selected, Mode=TwoWay}"
+                              IsItemClickEnabled="True"
+                              ItemClick="ServicesList_ItemClick"
                               HorizontalAlignment="Stretch"
                               HorizontalContentAlignment="Stretch"
                               VerticalAlignment="Stretch"
@@ -147,16 +172,37 @@
 
                         <ListView.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Name}" FontSize="16"/>
-                                    <StackPanel Orientation="Horizontal" Spacing="12" Opacity="0.75">
-                                        <TextBlock Text="{Binding Category}" FontSize="12"/>
-                                        <TextBlock Text="{Binding DurationMinutes}" FontSize="12"/>
-                                        <TextBlock Text="min" FontSize="12"/>
-                                        <TextBlock Text="{Binding Price}" FontSize="12"/>
-                                        <TextBlock Text="COP" FontSize="12"/>
+                                <Grid ColumnSpacing="12" Padding="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Name}" FontSize="16"/>
+                                        <StackPanel Orientation="Horizontal" Spacing="12" Opacity="0.75">
+                                            <TextBlock Text="{Binding Category}" FontSize="12"/>
+                                            <TextBlock Text="{Binding DurationMinutes}" FontSize="12"/>
+                                            <TextBlock Text="min" FontSize="12"/>
+                                            <TextBlock Text="{Binding Price}" FontSize="12"/>
+                                            <TextBlock Text="COP" FontSize="12"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                </StackPanel>
+
+                                    <StackPanel Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="6"
+                                                VerticalAlignment="Center">
+
+                                        <Button Content="✏"
+                                                Command="{Binding DataContext.StartEditCommand, ElementName=ServicesList}"
+                                                CommandParameter="{Binding}"/>
+
+                                        <Button Content="🗑"
+                                                Command="{Binding DataContext.DeleteItemCommand, ElementName=ServicesList}"
+                                                CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
 

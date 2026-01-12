@@ -27,6 +27,26 @@ public sealed class EfProfessionalRepository : IProfessionalRepository
         await _db.SaveChangesAsync(ct);
     }
 
+    public async Task UpdateAsync(Professional professional, CancellationToken ct = default)
+    {
+        var entity = await _db.Professionals.FirstOrDefaultAsync(x => x.Id == professional.Id, ct);
+        if (entity is null)
+            throw new ArgumentException("No se encontró el profesional a editar.");
+
+        entity.FirstName = professional.FirstName;
+        entity.MiddleName = professional.MiddleName;
+        entity.LastName1 = professional.LastName1;
+        entity.LastName2 = professional.LastName2;
+        entity.DocumentType = professional.DocumentType;
+        entity.DocumentNumber = professional.DocumentNumber;
+        entity.Email = professional.Email;
+        entity.Phone = professional.Phone;
+        entity.Address = professional.Address;
+        entity.IsActive = professional.IsActive;
+
+        await _db.SaveChangesAsync(ct);
+    }
+
     public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
         var entity = await _db.Professionals.FirstOrDefaultAsync(x => x.Id == id, ct);
@@ -46,4 +66,16 @@ public sealed class EfProfessionalRepository : IProfessionalRepository
 
     public Task<bool> ExistsByPhoneAsync(string phone, CancellationToken ct = default)
         => _db.Professionals.AnyAsync(x => x.Phone == phone, ct);
+
+    public Task<bool> ExistsByDocumentOtherAsync(Guid id, DocumentType documentType, string documentNumber, CancellationToken ct = default)
+        => _db.Professionals.AnyAsync(x =>
+            x.Id != id &&
+            x.DocumentType == documentType &&
+            x.DocumentNumber.ToLower() == documentNumber.ToLower(), ct);
+
+    public Task<bool> ExistsByEmailOtherAsync(Guid id, string email, CancellationToken ct = default)
+        => _db.Professionals.AnyAsync(x => x.Id != id && x.Email.ToLower() == email.ToLower(), ct);
+
+    public Task<bool> ExistsByPhoneOtherAsync(Guid id, string phone, CancellationToken ct = default)
+        => _db.Professionals.AnyAsync(x => x.Id != id && x.Phone == phone, ct);
 }

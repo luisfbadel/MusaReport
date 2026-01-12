@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.WindowsAppSDK.Runtime.Packages;
+using Microsoft.UI.Xaml;
 using MusaReport.Application.Exceptions;
 using MusaReport.Application.Services;
 using MusaReport.Domain.Entities;
@@ -19,6 +19,7 @@ public partial class ClientsViewModel : ObservableObject
     private readonly ClientService _service;
 
     private List<Client> _allClients = new();
+    private Guid? _editingId;
 
     public ObservableCollection<Client> Clients { get; } = new();
 
@@ -43,6 +44,9 @@ public partial class ClientsViewModel : ObservableObject
     [ObservableProperty] private string searchText = string.Empty;
     [ObservableProperty] private DocumentTypeOption? selectedDocumentTypeOption;
 
+    [ObservableProperty] private bool isDetailsOpen;
+    [ObservableProperty] private bool isEditing;
+
     public IReadOnlyList<DocumentTypeOption> DocumentTypeOptions { get; } = new List<DocumentTypeOption>
     {
         new(DocumentType.CC, "C.C."),
@@ -52,12 +56,23 @@ public partial class ClientsViewModel : ObservableObject
         new(DocumentType.Passport, "Pasaporte"),
     };
 
+    public bool IsFormReadOnly => IsDetailsOpen && !IsEditing;
+    public bool IsDocumentEditable => !IsDetailsOpen || IsEditing;
+    public bool IsDocumentNumberReadOnly => IsDetailsOpen && !IsEditing;
+
+    public Visibility ShowAddButtonVisibility => (!IsDetailsOpen && !IsEditing) ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ShowExitButtonVisibility => (IsDetailsOpen && !IsEditing) ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ShowSaveButtonVisibility => (IsDetailsOpen && IsEditing) ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ShowCancelEditButtonVisibility => (IsDetailsOpen && IsEditing) ? Visibility.Visible : Visibility.Collapsed;
+
     public bool CanAdd =>
         !string.IsNullOrWhiteSpace(FirstName) &&
         !string.IsNullOrWhiteSpace(LastName1) &&
         !string.IsNullOrWhiteSpace(DocumentNumber) &&
         !string.IsNullOrWhiteSpace(Email) &&
         !string.IsNullOrWhiteSpace(Phone);
+
+    public bool CanSave => CanAdd;
 
     public ClientsViewModel(ClientService service)
     {
@@ -66,13 +81,41 @@ public partial class ClientsViewModel : ObservableObject
         SelectedDocumentType = SelectedDocumentTypeOption.Value;
     }
 
-    partial void OnFirstNameChanged(string value) => OnPropertyChanged(nameof(CanAdd));
-    partial void OnLastName1Changed(string value) => OnPropertyChanged(nameof(CanAdd));
-    partial void OnDocumentNumberChanged(string value) => OnPropertyChanged(nameof(CanAdd));
-    partial void OnEmailChanged(string value) => OnPropertyChanged(nameof(CanAdd));
-    partial void OnPhoneChanged(string value) => OnPropertyChanged(nameof(CanAdd));
+    partial void OnFirstNameChanged(string value) { OnPropertyChanged(nameof(CanAdd)); OnPropertyChanged(nameof(CanSave)); }
+    partial void OnLastName1Changed(string value) { OnPropertyChanged(nameof(CanAdd)); OnPropertyChanged(nameof(CanSave)); }
+    partial void OnDocumentNumberChanged(string value) { OnPropertyChanged(nameof(CanAdd)); OnPropertyChanged(nameof(CanSave)); }
+    partial void OnEmailChanged(string value) { OnPropertyChanged(nameof(CanAdd)); OnPropertyChanged(nameof(CanSave)); }
+    partial void OnPhoneChanged(string value) { OnPropertyChanged(nameof(CanAdd)); OnPropertyChanged(nameof(CanSave)); }
 
     partial void OnSearchTextChanged(string value) => ApplyFilterAndSort();
+
+    partial void OnSelectedDocumentTypeOptionChanged(DocumentTypeOption? value)
+    {
+        if (value is null) return;
+        SelectedDocumentType = value.Value;
+    }
+
+    partial void OnIsDetailsOpenChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsFormReadOnly));
+        OnPropertyChanged(nameof(IsDocumentEditable));
+        OnPropertyChanged(nameof(IsDocumentNumberReadOnly));
+        OnPropertyChanged(nameof(ShowAddButtonVisibility));
+        OnPropertyChanged(nameof(ShowExitButtonVisibility));
+        OnPropertyChanged(nameof(ShowSaveButtonVisibility));
+        OnPropertyChanged(nameof(ShowCancelEditButtonVisibility));
+    }
+
+    partial void OnIsEditingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsFormReadOnly));
+        OnPropertyChanged(nameof(IsDocumentEditable));
+        OnPropertyChanged(nameof(IsDocumentNumberReadOnly));
+        OnPropertyChanged(nameof(ShowAddButtonVisibility));
+        OnPropertyChanged(nameof(ShowExitButtonVisibility));
+        OnPropertyChanged(nameof(ShowSaveButtonVisibility));
+        OnPropertyChanged(nameof(ShowCancelEditButtonVisibility));
+    }
 
     [RelayCommand]
     public async Task LoadAsync()
@@ -131,16 +174,7 @@ public partial class ClientsViewModel : ObservableObject
                 phone: Phone,
                 address: Address);
 
-            FirstName = "";
-            MiddleName = null;
-            LastName1 = "";
-            LastName2 = null;
-            SelectedDocumentTypeOption = DocumentTypeOptions.First(x => x.Value == DocumentType.CC);
-            DocumentNumber = "";
-            Email = "";
-            Phone = "";
-            Address = null;
-
+            ClearForm();
             await LoadAsync();
         }
         catch (DuplicateClientException ex)
@@ -154,17 +188,138 @@ public partial class ClientsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public async Task DeleteSelectedAsync()
+    public void OpenDetails(Client? item)
     {
-        if (Selected is null) return;
+        if (item is null) return;
 
-        await _service.DeleteAsync(Selected.Id);
-        await LoadAsync();
+        Selected = item;
+        LoadFromEntity(item);
+        _editingId = null;
+        IsEditing = false;
+        IsDetailsOpen = true;
+        ErrorMessage = null;
     }
 
-    partial void OnSelectedDocumentTypeOptionChanged(DocumentTypeOption? value)
+    [RelayCommand]
+    public void StartEdit(Client? item)
     {
-        if (value is null) return;
-        SelectedDocumentType = value.Value;
+        if (item is null) return;
+
+        Selected = item;
+        LoadFromEntity(item);
+        _editingId = item.Id;
+        IsDetailsOpen = true;
+        IsEditing = true;
+        ErrorMessage = null;
+    }
+
+    [RelayCommand]
+    public void ExitDetails()
+    {
+        Selected = null;
+        _editingId = null;
+        IsEditing = false;
+        IsDetailsOpen = false;
+        ErrorMessage = null;
+        ClearForm();
+    }
+
+    [RelayCommand]
+    public void CancelEdit()
+    {
+        if (Selected is null)
+        {
+            ExitDetails();
+            return;
+        }
+
+        LoadFromEntity(Selected);
+        _editingId = null;
+        IsEditing = false;
+        ErrorMessage = null;
+    }
+
+    [RelayCommand]
+    public async Task SaveAsync()
+    {
+        ErrorMessage = null;
+
+        if (!IsEditing || _editingId is null)
+            return;
+
+        if (!CanSave)
+        {
+            ErrorMessage = "Completa los campos obligatorios (*) antes de guardar.";
+            return;
+        }
+
+        try
+        {
+            await _service.UpdateAsync(
+                id: _editingId.Value,
+                firstName: FirstName,
+                middleName: MiddleName,
+                lastName1: LastName1,
+                lastName2: LastName2,
+                documentType: SelectedDocumentType,
+                documentNumber: DocumentNumber,
+                email: Email,
+                phone: Phone,
+                address: Address);
+
+            await LoadAsync();
+
+            var refreshed = _allClients.FirstOrDefault(x => x.Id == _editingId.Value);
+            if (refreshed is not null)
+                Selected = refreshed;
+
+            IsEditing = false;
+        }
+        catch (DuplicateClientException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (ArgumentException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    public async Task DeleteItemAsync(Client? item)
+    {
+        if (item is null) return;
+
+        await _service.DeleteAsync(item.Id);
+        await LoadAsync();
+
+        if (Selected?.Id == item.Id)
+            ExitDetails();
+    }
+
+    private void LoadFromEntity(Client c)
+    {
+        FirstName = c.FirstName ?? "";
+        MiddleName = c.MiddleName;
+        LastName1 = c.LastName1 ?? "";
+        LastName2 = c.LastName2;
+        SelectedDocumentTypeOption = DocumentTypeOptions.First(x => x.Value == c.DocumentType);
+        DocumentNumber = c.DocumentNumber ?? "";
+        Email = c.Email ?? "";
+        Phone = c.Phone ?? "";
+        Address = c.Address;
+    }
+
+    private void ClearForm()
+    {
+        FirstName = "";
+        MiddleName = null;
+        LastName1 = "";
+        LastName2 = null;
+        SelectedDocumentTypeOption = DocumentTypeOptions.First(x => x.Value == DocumentType.CC);
+        DocumentNumber = "";
+        Email = "";
+        Phone = "";
+        Address = null;
     }
 }

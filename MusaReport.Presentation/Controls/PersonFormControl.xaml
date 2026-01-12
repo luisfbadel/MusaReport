@@ -19,62 +19,91 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <TextBox Grid.Row="0" Grid.Column="0"
                  PlaceholderText="Primer nombre *"
                  Text="{Binding FirstName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsReadOnly="{Binding IsFormReadOnly}"
                  HorizontalAlignment="Stretch"/>
 
         <TextBox Grid.Row="0" Grid.Column="1"
                  PlaceholderText="Segundo nombre"
                  Text="{Binding MiddleName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsReadOnly="{Binding IsFormReadOnly}"
                  HorizontalAlignment="Stretch"/>
 
         <TextBox Grid.Row="1" Grid.Column="0"
                  PlaceholderText="Primer apellido *"
                  Text="{Binding LastName1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsReadOnly="{Binding IsFormReadOnly}"
                  HorizontalAlignment="Stretch"/>
 
         <TextBox Grid.Row="1" Grid.Column="1"
                  PlaceholderText="Segundo apellido"
                  Text="{Binding LastName2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsReadOnly="{Binding IsFormReadOnly}"
                  HorizontalAlignment="Stretch"/>
 
         <ComboBox Grid.Row="2" Grid.Column="0"
                   ItemsSource="{Binding DocumentTypeOptions}"
                   DisplayMemberPath="Display"
                   SelectedItem="{Binding SelectedDocumentTypeOption, Mode=TwoWay}"
+                  IsEnabled="{Binding IsDocumentEditable}"
                   HorizontalAlignment="Stretch"/>
 
         <TextBox Grid.Row="2" Grid.Column="1"
                  PlaceholderText="Número documento *"
                  Text="{Binding DocumentNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsReadOnly="{Binding IsDocumentNumberReadOnly}"
                  HorizontalAlignment="Stretch"/>
 
         <TextBox Grid.Row="3" Grid.Column="0"
                  PlaceholderText="Email *"
                  Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsReadOnly="{Binding IsFormReadOnly}"
                  HorizontalAlignment="Stretch"/>
 
         <TextBox Grid.Row="3" Grid.Column="1"
                  PlaceholderText="Celular *"
                  Text="{Binding Phone, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsReadOnly="{Binding IsFormReadOnly}"
                  HorizontalAlignment="Stretch"/>
 
         <TextBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
                  PlaceholderText="Dirección"
                  Text="{Binding Address, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsReadOnly="{Binding IsFormReadOnly}"
                  HorizontalAlignment="Stretch"/>
 
         <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Left"
+                    Spacing="8"
                     Margin="0,2,0,0">
+
             <Button Content="Agregar"
                     Command="{Binding AddCommand}"
                     IsEnabled="{Binding CanAdd}"
-                    MinWidth="140"/>
+                    MinWidth="140"
+                    Visibility="{Binding ShowAddButtonVisibility}"/>
+
+            <Button Content="Guardar"
+                    Command="{Binding SaveCommand}"
+                    IsEnabled="{Binding CanSave}"
+                    MinWidth="140"
+                    Visibility="{Binding ShowSaveButtonVisibility}"/>
+
+            <Button Content="Cancelar"
+                    Command="{Binding CancelEditCommand}"
+                    MinWidth="140"
+                    Visibility="{Binding ShowCancelEditButtonVisibility}"/>
+
+            <Button Content="Salir"
+                    Command="{Binding ExitDetailsCommand}"
+                    MinWidth="140"
+                    Visibility="{Binding ShowExitButtonVisibility}"/>
         </StackPanel>
     </Grid>
 </UserControl>

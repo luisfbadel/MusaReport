@@ -24,6 +24,22 @@ public sealed class EfServiceCatalogRepository : IServiceCatalogRepository
         await _db.SaveChangesAsync(ct);
     }
 
+    public async Task UpdateAsync(ServiceCatalog service, CancellationToken ct = default)
+    {
+        var entity = await _db.ServiceCatalogs.FirstOrDefaultAsync(x => x.Id == service.Id, ct);
+        if (entity is null)
+            throw new ArgumentException("No se encontró el servicio a editar.");
+
+        entity.Name = service.Name;
+        entity.Description = service.Description;
+        entity.DurationMinutes = service.DurationMinutes;
+        entity.Price = service.Price;
+        entity.Category = service.Category;
+        entity.IsActive = service.IsActive;
+
+        await _db.SaveChangesAsync(ct);
+    }
+
     public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
         var entity = await _db.ServiceCatalogs.FirstOrDefaultAsync(x => x.Id == id, ct);
