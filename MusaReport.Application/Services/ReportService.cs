@@ -1,11 +1,6 @@
 ﻿using MusaReport.Application.Models;
 using MusaReport.Application.Ports;
 using MusaReport.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace MusaReport.Application.Services;
 
@@ -28,7 +23,6 @@ public sealed class ReportService
             throw new ArgumentException("Debe seleccionar al menos un servicio.");
 
         var selected = new List<ServiceCatalog>();
-
         foreach (var id in req.ServiceCatalogIds.Distinct())
         {
             var item = await _services.GetByIdAsync(id, ct);
@@ -58,6 +52,27 @@ public sealed class ReportService
 
         if (hasOverlap)
         {
+            var conflict = await _reports.GetOverlapAsync(
+                professionalId: req.ProfessionalId,
+                date: req.ServiceDate,
+                newStart: newStart,
+                newEnd: newEnd,
+                ct: ct);
+
+            if (conflict is not null)
+            {
+                var busyFrom = Format12h(conflict.StartTime);
+                var busyTo = Format12h(conflict.EndTime);
+
+                var attemptedFrom = Format12h(newStart);
+                var attemptedTo = Format12h(newEnd);
+
+                throw new InvalidOperationException(
+                    $"El profesional ya está ocupado el {req.ServiceDate:yyyy-MM-dd} de {busyFrom} a {busyTo}. " +
+                    $"Intentaste agendar {attemptedFrom} - {attemptedTo}. " +
+                    $"Solo puedes agendar después de {busyTo}.");
+            }
+
             throw new InvalidOperationException(
                 $"El profesional ya tiene un registro que se cruza con el horario {Format12h(newStart)} - {Format12h(newEnd)} para la fecha {req.ServiceDate:yyyy-MM-dd}.");
         }
@@ -74,7 +89,6 @@ public sealed class ReportService
             PaymentMethod = req.PaymentMethod,
             BookingSource = req.BookingSource,
             CreatedAt = DateTime.UtcNow,
-
             Services = selected.Select(s => new ReportEntryServiceCatalog
             {
                 ServiceCatalogId = s.Id,
