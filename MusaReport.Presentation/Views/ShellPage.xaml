@@ -15,7 +15,6 @@
             <NavigationViewItem Content="Profesionales" Tag="professionals" Icon="Contact"/>
             <NavigationViewItem Content="Clientes" Tag="clients" Icon="People"/>
             <NavigationViewItem Content="Servicios" Tag="services" Icon="List"/>
-            <NavigationViewItem Content="Exportar" Tag="export" Icon="Save"/>
         </NavigationView.MenuItems>
 
         <Frame x:Name="ContentFrame"/>

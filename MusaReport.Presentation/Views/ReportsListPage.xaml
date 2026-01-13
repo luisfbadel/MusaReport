@@ -64,10 +64,12 @@
                             </StackPanel>
                         </Grid>
 
+                        <!-- CAMBIO: ahora son 4 columnas para Recargar + Excel + PDF -->
                         <Grid Grid.Row="1" ColumnSpacing="10" VerticalAlignment="Bottom">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="200"/>
                                 <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
@@ -81,10 +83,16 @@
                                 <CalendarDatePicker Date="{Binding ToDate, Mode=TwoWay}"/>
                             </StackPanel>
 
-                            <Button Grid.Column="2"
-                                    VerticalAlignment="Bottom"
-                                    Content="Recargar"
-                                    Command="{Binding RefreshCommand}"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                                <Button Content="Recargar"
+                                        Command="{Binding RefreshCommand}"/>
+
+                                <Button Content="Exportar Excel"
+                                        Command="{Binding ExportExcelCommand}"/>
+
+                                <Button Content="Exportar PDF"
+                                        Command="{Binding ExportPdfCommand}"/>
+                            </StackPanel>
                         </Grid>
                     </Grid>
 

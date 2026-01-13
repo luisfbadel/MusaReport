@@ -1,16 +1,21 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.UI.Xaml;
 using MusaReport.Application.Services;
 using MusaReport.Domain.Entities;
 using MusaReport.Domain.Enums;
 using MusaReport.Presentation.Common;
 using MusaReport.Presentation.Models;
+using MusaReport.Presentation.Services;
+using QuestPDF.Infrastructure;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using Windows.Storage;
+using Windows.Storage.Pickers;
 
 namespace MusaReport.Presentation.ViewModels;
 
@@ -30,7 +35,6 @@ public partial class ReportListViewModel : ObservableObject
     public ObservableCollection<ReportListRow> Rows { get; } = new();
     public ObservableCollection<Option<Guid?>> ProfessionalFilterOptions { get; } = new();
     public ObservableCollection<ReportTotalsTile> TotalsTiles { get; } = new();
-
     public ObservableCollection<Option<ReportRangePreset>> FilterOptions { get; } = new();
 
     [ObservableProperty] private Option<Guid?>? selectedProfessionalFilter;
@@ -54,6 +58,9 @@ public partial class ReportListViewModel : ObservableObject
         _reports = reports;
         _professionals = professionals;
         _clients = clients;
+
+        // QuestPDF (para no tener lío con licencia)
+        QuestPDF.Settings.License = LicenseType.Community;
 
         BuildFilterOptions();
         SelectedFilterOption = FilterOptions.FirstOrDefault();
@@ -88,6 +95,80 @@ public partial class ReportListViewModel : ObservableObject
     public async Task RefreshAsync()
     {
         await LoadAsync();
+    }
+
+    [RelayCommand]
+    private async Task ExportExcelAsync()
+    {
+        try
+        {
+            ErrorMessage = null;
+
+            if (Rows.Count == 0)
+            {
+                ErrorMessage = "No hay registros para exportar.";
+                return;
+            }
+
+            var file = await PickSaveFileAsync(
+                fileKindLabel: "Excel",
+                defaultExtension: ".xlsx",
+                baseFileName: "MusaReport_Registros",
+                extensions: new[] { ".xlsx" });
+
+            if (file is null) return;
+
+            var professionalText = SelectedProfessionalFilter?.Display ?? "Todos";
+
+            ReportExcelExporter.Export(
+                filePath: file.Path,
+                rows: Rows.ToList(),
+                totals: TotalsTiles.ToList(),
+                title: ResultsTitle,
+                rangeText: RangeValue,
+                professionalText: professionalText);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportPdfAsync()
+    {
+        try
+        {
+            ErrorMessage = null;
+
+            if (Rows.Count == 0)
+            {
+                ErrorMessage = "No hay registros para exportar.";
+                return;
+            }
+
+            var file = await PickSaveFileAsync(
+                fileKindLabel: "PDF",
+                defaultExtension: ".pdf",
+                baseFileName: "MusaReport_Registros",
+                extensions: new[] { ".pdf" });
+
+            if (file is null) return;
+
+            var professionalText = SelectedProfessionalFilter?.Display ?? "Todos";
+
+            ReportPdfExporter.Export(
+                filePath: file.Path,
+                rows: Rows.ToList(),
+                totals: TotalsTiles.ToList(),
+                title: ResultsTitle,
+                rangeText: RangeValue,
+                professionalText: professionalText);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
     }
 
     partial void OnSelectedProfessionalFilterChanged(Option<Guid?>? value)
@@ -184,11 +265,15 @@ public partial class ReportListViewModel : ObservableObject
 
         var pros = await _professionals.GetAllAsync();
         foreach (var p in pros)
-            _proNames[p.Id] = string.IsNullOrWhiteSpace(p.FullName) ? $"{p.FirstName} {p.LastName1}".Trim() : p.FullName;
+            _proNames[p.Id] = string.IsNullOrWhiteSpace(p.FullName)
+                ? $"{p.FirstName} {p.LastName1}".Trim()
+                : p.FullName;
 
         var clients = await _clients.GetAllAsync();
         foreach (var c in clients)
-            _clientNames[c.Id] = string.IsNullOrWhiteSpace(c.FullName) ? $"{c.FirstName} {c.LastName1}".Trim() : c.FullName;
+            _clientNames[c.Id] = string.IsNullOrWhiteSpace(c.FullName)
+                ? $"{c.FirstName} {c.LastName1}".Trim()
+                : c.FullName;
     }
 
     private Task LoadProfessionalFilterOptionsAsync()
@@ -300,6 +385,28 @@ public partial class ReportListViewModel : ObservableObject
             return $"{totalHours} h";
 
         return $"{totalHours} h {minutes} min";
+    }
+
+    private static async Task<StorageFile?> PickSaveFileAsync(
+        string fileKindLabel,
+        string defaultExtension,
+        string baseFileName,
+        string[] extensions)
+    {
+        var picker = new FileSavePicker
+        {
+            SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+            SuggestedFileName = $"{baseFileName}_{DateTime.Now:yyyyMMdd_HHmm}",
+            DefaultFileExtension = defaultExtension
+        };
+
+        picker.FileTypeChoices.Add(fileKindLabel, extensions);
+
+        // WinUI 3: inicializar picker con HWND de la ventana
+        Window window = App.MainWindow;
+        PickerHelper.InitializePickerWithWindow(picker, window);
+
+        return await picker.PickSaveFileAsync();
     }
 }
 

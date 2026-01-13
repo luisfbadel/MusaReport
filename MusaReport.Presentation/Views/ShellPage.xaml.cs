@@ -63,10 +63,6 @@ public sealed partial class ShellPage : Page
             case "services":
                 ContentFrame.Navigate(typeof(ServicesPage));
                 break;
-
-            case "export":
-                ContentFrame.Navigate(typeof(ExportPage));
-                break;
         }
     }
 }
