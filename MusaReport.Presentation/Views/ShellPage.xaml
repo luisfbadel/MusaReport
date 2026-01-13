@@ -14,7 +14,7 @@
             <NavigationViewItem Content="Ver registros" Tag="reports_list" Icon="List"/>
             <NavigationViewItem Content="Profesionales" Tag="professionals" Icon="Contact"/>
             <NavigationViewItem Content="Clientes" Tag="clients" Icon="People"/>
-            <NavigationViewItem Content="Servicios" Tag="services" Icon="List"/>
+            <NavigationViewItem Content="Servicios" Tag="services" Icon="Repair"/>
         </NavigationView.MenuItems>
 
         <Frame x:Name="ContentFrame"/>

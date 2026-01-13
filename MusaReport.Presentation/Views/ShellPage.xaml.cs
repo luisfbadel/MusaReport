@@ -13,11 +13,7 @@ public sealed partial class ShellPage : Page
         InitializeComponent();
 
         _nav = App.Host.Services.GetRequiredService<INavigationService>();
-
-        // Conecta el navigator
         _nav.SetNavigator(NavigateByTag);
-
-        // Default: Crear registro
         NavigateByTag("reports_create");
     }
 
@@ -31,7 +27,6 @@ public sealed partial class ShellPage : Page
 
     private void NavigateByTag(string tag)
     {
-        // marcar el item en el menú (solo si existe)
         foreach (var mi in Nav.MenuItems)
         {
             if (mi is NavigationViewItem nvi && (nvi.Tag?.ToString() == tag))
@@ -41,7 +36,6 @@ public sealed partial class ShellPage : Page
             }
         }
 
-        // navegar
         switch (tag)
         {
             case "reports_create":
