@@ -48,14 +48,16 @@
                                 <TextBlock Text="Filtro fechas" Opacity="0.75"/>
                                 <ComboBox ItemsSource="{Binding FilterOptions}"
                                           DisplayMemberPath="Display"
-                                          SelectedItem="{Binding SelectedFilterOption, Mode=TwoWay}"/>
+                                          SelectedItem="{Binding SelectedFilterOption, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Spacing="4">
                                 <TextBlock Text="Filtro profesional" Opacity="0.75"/>
                                 <ComboBox ItemsSource="{Binding ProfessionalFilterOptions}"
                                           DisplayMemberPath="Display"
-                                          SelectedItem="{Binding SelectedProfessionalFilter, Mode=TwoWay}"/>
+                                          SelectedItem="{Binding SelectedProfessionalFilter, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Bottom">
@@ -64,7 +66,6 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- CAMBIO: ahora son 4 columnas para Recargar + Excel + PDF -->
                         <Grid Grid.Row="1" ColumnSpacing="10" VerticalAlignment="Bottom">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="200"/>
@@ -75,23 +76,34 @@
 
                             <StackPanel Grid.Column="0" Spacing="4">
                                 <TextBlock Text="Desde" Opacity="0.75"/>
-                                <CalendarDatePicker Date="{Binding FromDate, Mode=TwoWay}"/>
+                                <CalendarDatePicker Date="{Binding FromDate, Mode=TwoWay}"
+                                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Spacing="4">
                                 <TextBlock Text="Hasta" Opacity="0.75"/>
-                                <CalendarDatePicker Date="{Binding ToDate, Mode=TwoWay}"/>
+                                <CalendarDatePicker Date="{Binding ToDate, Mode=TwoWay}"
+                                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
                                 <Button Content="Recargar"
-                                        Command="{Binding RefreshCommand}"/>
+                                        Command="{Binding RefreshCommand}"
+                                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"/>
 
                                 <Button Content="Exportar Excel"
-                                        Command="{Binding ExportExcelCommand}"/>
+                                        Command="{Binding ExportExcelCommand}"
+                                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"/>
 
                                 <Button Content="Exportar PDF"
-                                        Command="{Binding ExportPdfCommand}"/>
+                                        Command="{Binding ExportPdfCommand}"
+                                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBooleanConverter}}"/>
+
+                                <mui:ProgressRing Width="18"
+                                                  Height="18"
+                                                  IsActive="{Binding IsBusy}"
+                                                  Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                  VerticalAlignment="Center"/>
                             </StackPanel>
                         </Grid>
                     </Grid>

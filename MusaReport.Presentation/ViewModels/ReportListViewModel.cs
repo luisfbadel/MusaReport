@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Windows.Storage;
 using Windows.Storage.Pickers;
@@ -47,6 +48,8 @@ public partial class ReportListViewModel : ObservableObject
     [ObservableProperty] private string rangeLabel = "Rango";
     [ObservableProperty] private string rangeValue = "";
 
+    [ObservableProperty] private bool isBusy;
+
     private bool _isLoading;
     private bool _applyingPreset;
 
@@ -58,10 +61,7 @@ public partial class ReportListViewModel : ObservableObject
         _reports = reports;
         _professionals = professionals;
         _clients = clients;
-
-        // QuestPDF (para no tener lío con licencia)
         QuestPDF.Settings.License = LicenseType.Community;
-
         BuildFilterOptions();
         SelectedFilterOption = FilterOptions.FirstOrDefault();
         ApplyPresetDates(SelectedFilterOption?.Value ?? ReportRangePreset.Today);
@@ -76,7 +76,6 @@ public partial class ReportListViewModel : ObservableObject
         try
         {
             ErrorMessage = null;
-
             await LoadNameDictionariesAsync();
             await LoadProfessionalFilterOptionsAsync();
             await LoadRowsAsync();
@@ -100,6 +99,9 @@ public partial class ReportListViewModel : ObservableObject
     [RelayCommand]
     private async Task ExportExcelAsync()
     {
+        if (IsBusy) return;
+        IsBusy = true;
+
         try
         {
             ErrorMessage = null;
@@ -132,11 +134,18 @@ public partial class ReportListViewModel : ObservableObject
         {
             ErrorMessage = ex.Message;
         }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
     private async Task ExportPdfAsync()
     {
+        if (IsBusy) return;
+        IsBusy = true;
+
         try
         {
             ErrorMessage = null;
@@ -168,6 +177,10 @@ public partial class ReportListViewModel : ObservableObject
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
         }
     }
 
@@ -401,8 +414,6 @@ public partial class ReportListViewModel : ObservableObject
         };
 
         picker.FileTypeChoices.Add(fileKindLabel, extensions);
-
-        // WinUI 3: inicializar picker con HWND de la ventana
         Window window = App.MainWindow;
         PickerHelper.InitializePickerWithWindow(picker, window);
 
