@@ -21,4 +21,9 @@
   <Folder Name="/4.Domain/">
     <Project Path="MusaReport.Domain/MusaReport.Domain.csproj" />
   </Folder>
+  <Folder Name="/5.Package/">
+    <Project Path="MusaReport.PackagingProject/MusaReport.PackagingProject (Package)/MusaReport.PackagingProject (Package).wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5" Id="fff4849d-d162-4066-a957-6b3377597559">
+      <Deploy />
+    </Project>
+  </Folder>
 </Solution>
