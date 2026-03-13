@@ -145,6 +145,34 @@ namespace MusaReport.Infrastructure.Migrations
                     b.ToTable("Professionals", (string)null);
                 });
 
+            modelBuilder.Entity("MusaReport.Domain.Entities.ProfessionalCommissionPolicy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CommissionRate")
+                        .HasPrecision(6, 4)
+                        .HasColumnType("decimal(6,4)");
+
+                    b.Property<Guid>("ProfessionalId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("ValidFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("ValidTo")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfessionalId", "ValidFrom");
+
+                    b.HasIndex("ProfessionalId", "ValidTo");
+
+                    b.ToTable("ProfessionalCommissionPolicies", (string)null);
+                });
+
             modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -197,10 +225,22 @@ namespace MusaReport.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<decimal>("CommissionRateSnapshot")
+                        .HasPrecision(6, 4)
+                        .HasColumnType("decimal(6,4)");
+
                     b.Property<int>("DurationMinutesSnapshot")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("LocalShareSnapshot")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("PriceSnapshot")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ProfessionalShareSnapshot")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -257,6 +297,17 @@ namespace MusaReport.Infrastructure.Migrations
                     b.HasIndex("Name");
 
                     b.ToTable("ServiceCatalogs", (string)null);
+                });
+
+            modelBuilder.Entity("MusaReport.Domain.Entities.ProfessionalCommissionPolicy", b =>
+                {
+                    b.HasOne("MusaReport.Domain.Entities.Professional", "Professional")
+                        .WithMany()
+                        .HasForeignKey("ProfessionalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Professional");
                 });
 
             modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntryServiceCatalog", b =>

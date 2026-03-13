@@ -6,8 +6,9 @@ namespace MusaReport.Infrastructure.Storage;
 public sealed class MusaReportDbContext : DbContext
 {
     public MusaReportDbContext(DbContextOptions<MusaReportDbContext> options) : base(options) { }
-
     public DbSet<Professional> Professionals => Set<Professional>();
+    public DbSet<ProfessionalCommissionPolicy> ProfessionalCommissionPolicies => Set<ProfessionalCommissionPolicy>();
+
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<ServiceCatalog> ServiceCatalogs => Set<ServiceCatalog>();
     public DbSet<ReportEntry> ReportEntries => Set<ReportEntry>();
@@ -37,6 +38,26 @@ public sealed class MusaReportDbContext : DbContext
             e.HasIndex(x => new { x.DocumentType, x.DocumentNumber }).IsUnique();
             e.HasIndex(x => x.Email).IsUnique();
             e.HasIndex(x => x.Phone).IsUnique();
+        });
+
+        modelBuilder.Entity<ProfessionalCommissionPolicy>(e =>
+        {
+            e.ToTable("ProfessionalCommissionPolicies");
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.ProfessionalId).IsRequired();
+            e.Property(x => x.CommissionRate).HasPrecision(6, 4);
+
+            e.Property(x => x.ValidFrom).IsRequired();
+            e.Property(x => x.ValidTo);
+
+            e.HasOne(x => x.Professional)
+             .WithMany()
+             .HasForeignKey(x => x.ProfessionalId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasIndex(x => new { x.ProfessionalId, x.ValidFrom });
+            e.HasIndex(x => new { x.ProfessionalId, x.ValidTo });
         });
 
         modelBuilder.Entity<Client>(e =>
@@ -99,8 +120,12 @@ public sealed class MusaReportDbContext : DbContext
         modelBuilder.Entity<ReportEntryServiceCatalog>(e =>
         {
             e.HasKey(x => x.Id);
+
             e.Property(x => x.PriceSnapshot).HasPrecision(18, 2);
             e.Property(x => x.ServiceNameSnapshot).HasMaxLength(200);
+            e.Property(x => x.CommissionRateSnapshot).HasPrecision(6, 4);
+            e.Property(x => x.ProfessionalShareSnapshot).HasPrecision(18, 2);
+            e.Property(x => x.LocalShareSnapshot).HasPrecision(18, 2);
         });
     }
 }

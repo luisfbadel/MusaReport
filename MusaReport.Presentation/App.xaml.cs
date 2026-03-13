@@ -9,6 +9,7 @@ using MusaReport.Infrastructure.Repositories;
 using MusaReport.Infrastructure.Storage;
 using MusaReport.Presentation.Services;
 using MusaReport.Presentation.ViewModels;
+using QuestPDF.Infrastructure;
 using System;
 
 using WinUIApplication = Microsoft.UI.Xaml.Application;
@@ -23,6 +24,7 @@ public partial class App : WinUIApplication
     public App()
     {
         InitializeComponent();
+        QuestPDF.Settings.License = LicenseType.Community;
 
         Host = Microsoft.Extensions.Hosting.Host
             .CreateDefaultBuilder()
@@ -44,12 +46,15 @@ public partial class App : WinUIApplication
                 services.AddScoped<IClientRepository, EfClientRepository>();
                 services.AddScoped<IServiceCatalogRepository, EfServiceCatalogRepository>();
                 services.AddScoped<IReportRepository, EfReportRepository>();
+                services.AddScoped<IProfessionalCommissionPolicyRepository, EfProfessionalCommissionPolicyRepository>();
 
                 // Services
                 services.AddScoped<ProfessionalService>();
                 services.AddScoped<ClientService>();
                 services.AddScoped<ServiceCatalogService>();
                 services.AddScoped<ReportService>();
+                services.AddScoped<ProfessionalCommissionService>();
+                services.AddTransient<CommissionsExportService>();
 
                 // Navigation
                 services.AddSingleton<NavigationService>();
@@ -61,6 +66,7 @@ public partial class App : WinUIApplication
                 services.AddTransient<ServicesViewModel>();
                 services.AddTransient<ReportsCreateViewModel>();
                 services.AddTransient<ReportListViewModel>();
+                services.AddTransient<CommissionsViewModel>();
 
                 services.AddTransient<MainWindow>();
             })

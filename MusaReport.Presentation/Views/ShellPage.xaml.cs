@@ -46,6 +46,10 @@ public sealed partial class ShellPage : Page
                 ContentFrame.Navigate(typeof(ReportListPage));
                 break;
 
+            case "commissions":
+                ContentFrame.Navigate(typeof(CommissionsPage));
+                break;
+
             case "professionals":
                 ContentFrame.Navigate(typeof(ProfessionalsPage));
                 break;
