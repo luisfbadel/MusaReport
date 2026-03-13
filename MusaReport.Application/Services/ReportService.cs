@@ -8,11 +8,16 @@ public sealed class ReportService
 {
     private readonly IReportRepository _reports;
     private readonly IServiceCatalogRepository _services;
+    private readonly IProfessionalCommissionPolicyRepository _commissionPolicies;
 
-    public ReportService(IReportRepository reports, IServiceCatalogRepository services)
+    public ReportService(
+        IReportRepository reports,
+        IServiceCatalogRepository services,
+        IProfessionalCommissionPolicyRepository commissionPolicies)
     {
         _reports = reports;
         _services = services;
+        _commissionPolicies = commissionPolicies;
     }
 
     public async Task CreateAsync(CreateReportRequest req, CancellationToken ct = default)
@@ -21,6 +26,12 @@ public sealed class ReportService
         if (req.ClientId == Guid.Empty) throw new ArgumentException("Cliente es obligatorio.");
         if (req.ServiceCatalogIds is null || req.ServiceCatalogIds.Count == 0)
             throw new ArgumentException("Debe seleccionar al menos un servicio.");
+
+        var policy = await _commissionPolicies.GetApplicableAsync(req.ProfessionalId, req.ServiceDate, ct);
+        if (policy is null)
+            throw new ArgumentException("El profesional no tiene comisión configurada para esa fecha.");
+
+        var commissionRate = policy.CommissionRate;
 
         var selected = new List<ServiceCatalog>();
         foreach (var id in req.ServiceCatalogIds.Distinct())
@@ -89,12 +100,22 @@ public sealed class ReportService
             PaymentMethod = req.PaymentMethod,
             BookingSource = req.BookingSource,
             CreatedAt = DateTime.UtcNow,
-            Services = selected.Select(s => new ReportEntryServiceCatalog
+            Services = selected.Select(s =>
             {
-                ServiceCatalogId = s.Id,
-                ServiceNameSnapshot = s.Name,
-                DurationMinutesSnapshot = s.DurationMinutes,
-                PriceSnapshot = s.Price
+                var proShare = Math.Round(s.Price * commissionRate, 2, MidpointRounding.AwayFromZero);
+                var localShare = s.Price - proShare;
+
+                return new ReportEntryServiceCatalog
+                {
+                    ServiceCatalogId = s.Id,
+                    ServiceNameSnapshot = s.Name,
+                    DurationMinutesSnapshot = s.DurationMinutes,
+                    PriceSnapshot = s.Price,
+
+                    CommissionRateSnapshot = commissionRate,
+                    ProfessionalShareSnapshot = proShare,
+                    LocalShareSnapshot = localShare
+                };
             }).ToList()
         };
 

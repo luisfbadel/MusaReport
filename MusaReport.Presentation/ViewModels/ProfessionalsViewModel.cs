@@ -8,6 +8,7 @@ using MusaReport.Presentation.Models;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -35,6 +36,8 @@ public partial class ProfessionalsViewModel : ObservableObject
     [ObservableProperty] private string phone = string.Empty;
 
     [ObservableProperty] private string? address;
+
+    [ObservableProperty] private string commissionPercent = "40";
 
     [ObservableProperty] private string? errorMessage;
 
@@ -69,7 +72,9 @@ public partial class ProfessionalsViewModel : ObservableObject
         !string.IsNullOrWhiteSpace(LastName1) &&
         !string.IsNullOrWhiteSpace(DocumentNumber) &&
         !string.IsNullOrWhiteSpace(Email) &&
-        !string.IsNullOrWhiteSpace(Phone);
+        !string.IsNullOrWhiteSpace(Phone) &&
+        TryParseCommission(out var p) &&
+        p > 0m && p < 100m;
 
     public bool CanSave => CanAdd;
 
@@ -85,6 +90,7 @@ public partial class ProfessionalsViewModel : ObservableObject
     partial void OnDocumentNumberChanged(string value) { OnPropertyChanged(nameof(CanAdd)); OnPropertyChanged(nameof(CanSave)); }
     partial void OnEmailChanged(string value) { OnPropertyChanged(nameof(CanAdd)); OnPropertyChanged(nameof(CanSave)); }
     partial void OnPhoneChanged(string value) { OnPropertyChanged(nameof(CanAdd)); OnPropertyChanged(nameof(CanSave)); }
+    partial void OnCommissionPercentChanged(string value) { OnPropertyChanged(nameof(CanAdd)); OnPropertyChanged(nameof(CanSave)); }
 
     partial void OnSearchTextChanged(string value) => ApplyFilterAndSort();
 
@@ -156,7 +162,13 @@ public partial class ProfessionalsViewModel : ObservableObject
 
         if (!CanAdd)
         {
-            ErrorMessage = "Completa los campos obligatorios (*) antes de agregar.";
+            ErrorMessage = "Completa los campos obligatorios (*) y un % de comisión válido (1-99).";
+            return;
+        }
+
+        if (!TryParseCommission(out var percent))
+        {
+            ErrorMessage = "El % de comisión no es válido.";
             return;
         }
 
@@ -171,7 +183,8 @@ public partial class ProfessionalsViewModel : ObservableObject
                 documentNumber: DocumentNumber,
                 email: Email,
                 phone: Phone,
-                address: Address);
+                address: Address,
+                commissionPercent: percent);
 
             ClearForm();
             await LoadAsync();
@@ -180,15 +193,24 @@ public partial class ProfessionalsViewModel : ObservableObject
         {
             ErrorMessage = ex.Message;
         }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
     }
 
     [RelayCommand]
-    public void OpenDetails(Professional? item)
+    public async Task OpenDetailsAsync(Professional? item)
     {
         if (item is null) return;
 
         Selected = item;
         LoadFromEntity(item);
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var percent = await _service.GetCommissionPercentForDateAsync(item.Id, today);
+        CommissionPercent = percent <= 0 ? "0" : percent.ToString("0.##", CultureInfo.InvariantCulture);
+
         _editingId = null;
         IsEditing = false;
         IsDetailsOpen = true;
@@ -196,12 +218,17 @@ public partial class ProfessionalsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void StartEdit(Professional? item)
+    public async Task StartEditAsync(Professional? item)
     {
         if (item is null) return;
 
         Selected = item;
         LoadFromEntity(item);
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var percent = await _service.GetCommissionPercentForDateAsync(item.Id, today);
+        CommissionPercent = percent <= 0 ? "0" : percent.ToString("0.##", CultureInfo.InvariantCulture);
+
         _editingId = item.Id;
         IsDetailsOpen = true;
         IsEditing = true;
@@ -220,7 +247,7 @@ public partial class ProfessionalsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void CancelEdit()
+    public async Task CancelEditAsync()
     {
         if (Selected is null)
         {
@@ -228,10 +255,7 @@ public partial class ProfessionalsViewModel : ObservableObject
             return;
         }
 
-        LoadFromEntity(Selected);
-        _editingId = null;
-        IsEditing = false;
-        ErrorMessage = null;
+        await OpenDetailsAsync(Selected);
     }
 
     [RelayCommand]
@@ -244,7 +268,13 @@ public partial class ProfessionalsViewModel : ObservableObject
 
         if (!CanSave)
         {
-            ErrorMessage = "Completa los campos obligatorios (*) antes de guardar.";
+            ErrorMessage = "Completa los campos obligatorios (*) y un % de comisión válido (1-99).";
+            return;
+        }
+
+        if (!TryParseCommission(out var percent))
+        {
+            ErrorMessage = "El % de comisión no es válido.";
             return;
         }
 
@@ -260,7 +290,8 @@ public partial class ProfessionalsViewModel : ObservableObject
                 documentNumber: DocumentNumber,
                 email: Email,
                 phone: Phone,
-                address: Address);
+                address: Address,
+                commissionPercent: percent);
 
             await LoadAsync();
 
@@ -271,6 +302,10 @@ public partial class ProfessionalsViewModel : ObservableObject
             IsEditing = false;
         }
         catch (ArgumentException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        catch (InvalidOperationException ex)
         {
             ErrorMessage = ex.Message;
         }
@@ -312,5 +347,13 @@ public partial class ProfessionalsViewModel : ObservableObject
         Email = "";
         Phone = "";
         Address = null;
+        CommissionPercent = "40";
+    }
+
+    private bool TryParseCommission(out decimal percent)
+    {
+        percent = 0m;
+        var raw = (CommissionPercent ?? "").Trim().Replace(",", ".");
+        return decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out percent);
     }
 }

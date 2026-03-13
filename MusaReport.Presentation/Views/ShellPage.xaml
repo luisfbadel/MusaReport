@@ -12,6 +12,7 @@
         <NavigationView.MenuItems>
             <NavigationViewItem Content="Crear registro" Tag="reports_create" Icon="Edit"/>
             <NavigationViewItem Content="Ver registros" Tag="reports_list" Icon="List"/>
+            <NavigationViewItem Content="Comisiones" Tag="commissions" Icon="Calculator"/>
             <NavigationViewItem Content="Profesionales" Tag="professionals" Icon="Contact"/>
             <NavigationViewItem Content="Clientes" Tag="clients" Icon="People"/>
             <NavigationViewItem Content="Servicios" Tag="services" Icon="Repair"/>

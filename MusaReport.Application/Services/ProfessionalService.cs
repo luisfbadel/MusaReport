@@ -8,8 +8,15 @@ namespace MusaReport.Application.Services;
 public sealed class ProfessionalService
 {
     private readonly IProfessionalRepository _repo;
+    private readonly ProfessionalCommissionService _commissions;
 
-    public ProfessionalService(IProfessionalRepository repo) => _repo = repo;
+    public ProfessionalService(
+        IProfessionalRepository repo,
+        ProfessionalCommissionService commissions)
+    {
+        _repo = repo;
+        _commissions = commissions;
+    }
 
     public Task<IReadOnlyList<Professional>> GetAllAsync(CancellationToken ct = default)
         => _repo.GetAllAsync(ct);
@@ -24,9 +31,11 @@ public sealed class ProfessionalService
         string email,
         string phone,
         string? address,
+        decimal commissionPercent,
         CancellationToken ct = default)
     {
         ValidateCommon(firstName, lastName1, documentNumber, email, phone);
+        ValidateCommission(commissionPercent);
 
         var normalizedDoc = documentNumber.Trim();
         var normalizedEmail = email.Trim().ToLowerInvariant();
@@ -59,6 +68,13 @@ public sealed class ProfessionalService
         };
 
         await _repo.AddAsync(professional, ct);
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        await _commissions.SetCommissionAsync(
+            professionalId: professional.Id,
+            percent: commissionPercent,
+            validFrom: today,
+            ct: ct);
     }
 
     public async Task UpdateAsync(
@@ -72,9 +88,14 @@ public sealed class ProfessionalService
         string email,
         string phone,
         string? address,
+        decimal commissionPercent,
         CancellationToken ct = default)
     {
+        if (id == Guid.Empty)
+            throw new ArgumentException("Profesional inválido.", nameof(id));
+
         ValidateCommon(firstName, lastName1, documentNumber, email, phone);
+        ValidateCommission(commissionPercent);
 
         var normalizedDoc = documentNumber.Trim();
         var normalizedEmail = email.Trim().ToLowerInvariant();
@@ -108,6 +129,26 @@ public sealed class ProfessionalService
         };
 
         await _repo.UpdateAsync(updated, ct);
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        var currentRate = await _commissions.GetRateForDateAsync(id, today, ct);
+        var currentPercent = Math.Round(currentRate * 100m, 2);
+
+        if (currentPercent != commissionPercent)
+        {
+            await _commissions.SetCommissionAsync(
+                professionalId: id,
+                percent: commissionPercent,
+                validFrom: today,
+                ct: ct);
+        }
+    }
+
+    public async Task<decimal> GetCommissionPercentForDateAsync(Guid professionalId, DateOnly date, CancellationToken ct = default)
+    {
+        var rate = await _commissions.GetRateForDateAsync(professionalId, date, ct);
+        return Math.Round(rate * 100m, 2);
     }
 
     public Task DeleteAsync(Guid id, CancellationToken ct = default)
@@ -129,6 +170,12 @@ public sealed class ProfessionalService
 
         if (string.IsNullOrWhiteSpace(phone))
             throw new ArgumentException("Celular es obligatorio.", nameof(phone));
+    }
+
+    private static void ValidateCommission(decimal percent)
+    {
+        if (percent <= 0 || percent >= 100)
+            throw new ArgumentException("El % de comisión debe estar entre 0 y 100.");
     }
 
     private static string NormalizePhone(string phone)

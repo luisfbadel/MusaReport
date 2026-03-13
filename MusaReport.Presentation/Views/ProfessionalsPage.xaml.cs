@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using MusaReport.Domain.Entities;
 using MusaReport.Presentation.ViewModels;
 using System;
@@ -19,10 +20,27 @@ public sealed partial class ProfessionalsPage : Page
         Loaded += async (_, __) => await ViewModel.LoadAsync();
     }
 
-    private void ProfessionalsList_ItemClick(object sender, ItemClickEventArgs e)
+    private async void ProfessionalsList_ItemClick(object sender, ItemClickEventArgs e)
     {
+        if (IsClickFromButton(e.OriginalSource as DependencyObject))
+            return;
+
         if (e.ClickedItem is not Professional p) return;
-        ViewModel.OpenDetailsCommand.Execute(p);
+        await ViewModel.OpenDetailsAsync(p);
+    }
+
+    private static bool IsClickFromButton(DependencyObject? source)
+    {
+        var current = source;
+        while (current is not null)
+        {
+            if (current is Button)
+                return true;
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return false;
     }
 
     private async void DeleteButton_Click(object sender, RoutedEventArgs e)

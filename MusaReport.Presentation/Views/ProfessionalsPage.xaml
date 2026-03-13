@@ -5,64 +5,204 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:mui="using:Microsoft.UI.Xaml.Controls"
-    xmlns:controls="using:MusaReport.Presentation.Controls"
     mc:Ignorable="d">
 
-    <Grid Padding="16" RowSpacing="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-
-        <TextBlock Grid.Row="0"
-                   Text="Profesionales"
-                   FontSize="24"
-                   FontWeight="SemiBold"/>
-
-        <Grid Grid.Row="1" Margin="0,12,0,0">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Padding="16" RowSpacing="12">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <mui:Expander Grid.Row="0"
-                          Header="Formulario"
-                          IsExpanded="True"
-                          HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Stretch"
-                          VerticalContentAlignment="Top"
-                          Margin="0,0,0,12">
+            <TextBlock Grid.Row="0"
+                       Text="Profesionales"
+                       FontSize="24"
+                       FontWeight="SemiBold"/>
 
-                <Grid Padding="8" RowSpacing="10" VerticalAlignment="Top">
+            <!-- ===== FORM ===== -->
+            <Border Grid.Row="1"
+                    CornerRadius="12"
+                    Padding="12"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    HorizontalAlignment="Stretch">
+
+                <Grid RowSpacing="12">
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <controls:PersonFormControl Grid.Row="0"
-                                                HorizontalAlignment="Stretch"/>
+                    <TextBlock Grid.Row="0" Text="Formulario" FontWeight="SemiBold"/>
 
-                    <TextBlock Grid.Row="1"
-                               Margin="0,8,0,0"
+                    <Grid Grid.Row="1" RowSpacing="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Nombres -->
+                        <Grid Grid.Row="0" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Primer nombre *" Opacity="0.75"/>
+                                <TextBox Text="{Binding FirstName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsFormReadOnly}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Segundo nombre" Opacity="0.75"/>
+                                <TextBox Text="{Binding MiddleName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsFormReadOnly}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Apellidos -->
+                        <Grid Grid.Row="1" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Primer apellido *" Opacity="0.75"/>
+                                <TextBox Text="{Binding LastName1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsFormReadOnly}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Segundo apellido" Opacity="0.75"/>
+                                <TextBox Text="{Binding LastName2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsFormReadOnly}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Documento -->
+                        <Grid Grid.Row="2" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Tipo doc *" Opacity="0.75"/>
+                                <ComboBox ItemsSource="{Binding DocumentTypeOptions}"
+                                          DisplayMemberPath="Display"
+                                          SelectedItem="{Binding SelectedDocumentTypeOption, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsDocumentEditable}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Número doc *" Opacity="0.75"/>
+                                <TextBox Text="{Binding DocumentNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsDocumentNumberReadOnly}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Contacto -->
+                        <Grid Grid.Row="3" ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Email *" Opacity="0.75"/>
+                                <TextBox Text="{Binding Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsFormReadOnly}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Celular *" Opacity="0.75"/>
+                                <TextBox Text="{Binding Phone, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsFormReadOnly}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Dirección -->
+                        <StackPanel Grid.Row="4" Spacing="4">
+                            <TextBlock Text="Dirección" Opacity="0.75"/>
+                            <TextBox Text="{Binding Address, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="{Binding IsFormReadOnly}"/>
+                        </StackPanel>
+
+                        <!-- Comisión -->
+                        <Grid Grid.Row="5" ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="% de comisión *" Opacity="0.75"/>
+                                <TextBox Text="{Binding CommissionPercent, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsFormReadOnly}"
+                                         PlaceholderText="Ej: 40"
+                                         InputScope="Number"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="1"
+                                       Text="%"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,0,0,6"
+                                       Opacity="0.75"/>
+                        </Grid>
+
+                        <!-- Botones (SIEMPRE al final) -->
+                        <StackPanel Grid.Row="6"
+                                    Orientation="Horizontal"
+                                    Spacing="8">
+
+                            <Button Content="Agregar"
+                                    Visibility="{Binding ShowAddButtonVisibility}"
+                                    Command="{Binding AddCommand}"
+                                    IsEnabled="{Binding CanAdd}"/>
+
+                            <Button Content="Guardar"
+                                    Visibility="{Binding ShowSaveButtonVisibility}"
+                                    Command="{Binding SaveCommand}"
+                                    IsEnabled="{Binding CanSave}"/>
+
+                            <Button Content="Cancelar"
+                                    Visibility="{Binding ShowCancelEditButtonVisibility}"
+                                    Command="{Binding CancelEditCommand}"/>
+
+                            <Button Content="Salir"
+                                    Visibility="{Binding ShowExitButtonVisibility}"
+                                    Command="{Binding ExitDetailsCommand}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Grid.Row="2"
                                Text="{Binding ErrorMessage}"
                                Foreground="Tomato"
                                TextWrapping="Wrap"/>
                 </Grid>
-            </mui:Expander>
+            </Border>
 
-            <mui:Expander Grid.Row="1"
-                          Header="Buscar y listado"
-                          IsExpanded="True"
-                          HorizontalAlignment="Stretch"
-                          HorizontalContentAlignment="Stretch"
-                          VerticalContentAlignment="Top"
-                          VerticalAlignment="Stretch">
+            <!-- ===== LISTADO ===== -->
+            <Border Grid.Row="2"
+                    CornerRadius="12"
+                    Padding="12"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch">
 
-                <Grid Padding="8"
-                      RowSpacing="10"
-                      HorizontalAlignment="Stretch"
-                      VerticalAlignment="Stretch">
-
+                <Grid RowSpacing="10">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -84,15 +224,15 @@
                     </Grid>
 
                     <ListView Grid.Row="1"
-          x:Name="ProfessionalsList"
-          ItemsSource="{Binding Professionals}"
-          SelectedItem="{Binding Selected, Mode=TwoWay}"
-          IsItemClickEnabled="True"
-          ItemClick="ProfessionalsList_ItemClick"
-          HorizontalAlignment="Stretch"
-          HorizontalContentAlignment="Stretch"
-          VerticalAlignment="Stretch"
-          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                              x:Name="ProfessionalsList"
+                              ItemsSource="{Binding Professionals}"
+                              SelectedItem="{Binding Selected, Mode=TwoWay}"
+                              IsItemClickEnabled="True"
+                              ItemClick="ProfessionalsList_ItemClick"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Stretch"
+                              VerticalAlignment="Stretch"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto">
 
                         <ListView.ItemTemplate>
                             <DataTemplate>
@@ -113,22 +253,23 @@
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="6"
-                            VerticalAlignment="Center">
+                                                Orientation="Horizontal"
+                                                Spacing="6"
+                                                VerticalAlignment="Center">
 
                                         <Button Content="✏"
-                            Command="{Binding DataContext.StartEditCommand, ElementName=ProfessionalsList}"
-                            CommandParameter="{Binding}"/>
+                                                Command="{Binding DataContext.StartEditCommand, ElementName=ProfessionalsList}"
+                                                CommandParameter="{Binding}"/>
 
-                                        <Button Content="🗑" Click="DeleteButton_Click"/>
+                                        <Button Content="🗑"
+                                                Click="DeleteButton_Click"/>
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
                 </Grid>
-            </mui:Expander>
+            </Border>
         </Grid>
-    </Grid>
+    </ScrollViewer>
 </Page>
