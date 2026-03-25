@@ -1,6 +1,7 @@
 ﻿using ClosedXML.Excel;
 using MusaReport.Presentation.Models;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MusaReport.Presentation.Services;
 
@@ -34,6 +35,7 @@ public static class ReportExcelExporter
         ws.Cell(headerRow, col++).Value = "Profesional";
         ws.Cell(headerRow, col++).Value = "Cliente";
         ws.Cell(headerRow, col++).Value = "Servicios";
+        ws.Cell(headerRow, col++).Value = "Productos";
         ws.Cell(headerRow, col++).Value = "Duración";
         ws.Cell(headerRow, col++).Value = "Total";
         ws.Cell(headerRow, col++).Value = "Pago";
@@ -53,6 +55,7 @@ public static class ReportExcelExporter
             ws.Cell(r, col++).Value = row.Professional;
             ws.Cell(r, col++).Value = row.Client;
             ws.Cell(r, col++).Value = row.Services;
+            ws.Cell(r, col++).Value = row.Products;
             ws.Cell(r, col++).Value = row.Duration;
             ws.Cell(r, col++).Value = row.TotalValue;
             ws.Cell(r, col++).Value = row.PaymentMethod;

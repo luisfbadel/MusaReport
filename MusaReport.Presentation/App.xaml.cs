@@ -41,20 +41,26 @@ public partial class App : WinUIApplication
 
                 services.AddDbContext<MusaReportDbContext>(opt => opt.UseSqlServer(cs));
 
+
                 // Repositories 
                 services.AddScoped<IProfessionalRepository, EfProfessionalRepository>();
                 services.AddScoped<IClientRepository, EfClientRepository>();
                 services.AddScoped<IServiceCatalogRepository, EfServiceCatalogRepository>();
                 services.AddScoped<IReportRepository, EfReportRepository>();
                 services.AddScoped<IProfessionalCommissionPolicyRepository, EfProfessionalCommissionPolicyRepository>();
+                services.AddScoped<IProductCatalogRepository, EfProductCatalogRepository>();
+                services.AddScoped<IExternalOwnerRepository, EfExternalOwnerRepository>();
 
                 // Services
                 services.AddScoped<ProfessionalService>();
                 services.AddScoped<ClientService>();
                 services.AddScoped<ServiceCatalogService>();
                 services.AddScoped<ReportService>();
+                services.AddScoped<ProductCatalogService>();
                 services.AddScoped<ProfessionalCommissionService>();
                 services.AddTransient<CommissionsExportService>();
+                services.AddScoped<ExternalOwnerService>();
+
 
                 // Navigation
                 services.AddSingleton<NavigationService>();
@@ -67,6 +73,7 @@ public partial class App : WinUIApplication
                 services.AddTransient<ReportsCreateViewModel>();
                 services.AddTransient<ReportListViewModel>();
                 services.AddTransient<CommissionsViewModel>();
+                services.AddTransient<ProductCatalogViewModel>();
 
                 services.AddTransient<MainWindow>();
             })

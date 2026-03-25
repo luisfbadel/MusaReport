@@ -69,6 +69,16 @@
     <ProjectReference Include="..\MusaReport.Infrastructure\MusaReport.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Page Update="Views\ExternalOwnerPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\ProductCatalogPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
     <Page Update="Views\CommissionsPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>

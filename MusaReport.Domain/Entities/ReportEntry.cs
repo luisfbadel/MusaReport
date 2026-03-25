@@ -17,4 +17,5 @@ public sealed class ReportEntry
     public DateTime CreatedAt { get; set; }
 
     public List<ReportEntryServiceCatalog> Services { get; set; } = new();
+    public ICollection<ReportEntryProductCatalog> Products { get; set; } = new List<ReportEntryProductCatalog>();
 }

@@ -8,11 +8,13 @@ public sealed class MusaReportDbContext : DbContext
     public MusaReportDbContext(DbContextOptions<MusaReportDbContext> options) : base(options) { }
     public DbSet<Professional> Professionals => Set<Professional>();
     public DbSet<ProfessionalCommissionPolicy> ProfessionalCommissionPolicies => Set<ProfessionalCommissionPolicy>();
-
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<ServiceCatalog> ServiceCatalogs => Set<ServiceCatalog>();
     public DbSet<ReportEntry> ReportEntries => Set<ReportEntry>();
     public DbSet<ReportEntryServiceCatalog> ReportEntryServices => Set<ReportEntryServiceCatalog>();
+    public DbSet<ProductCatalog> ProductCatalogs => Set<ProductCatalog>();
+    public DbSet<ExternalOwner> ExternalOwners => Set<ExternalOwner>();
+    public DbSet<ReportEntryProductCatalog> ReportEntryProductCatalogs => Set<ReportEntryProductCatalog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -126,6 +128,61 @@ public sealed class MusaReportDbContext : DbContext
             e.Property(x => x.CommissionRateSnapshot).HasPrecision(6, 4);
             e.Property(x => x.ProfessionalShareSnapshot).HasPrecision(18, 2);
             e.Property(x => x.LocalShareSnapshot).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<ProductCatalog>(e =>
+        {
+            e.ToTable("ProductCatalogs");
+
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Name)
+                .IsRequired()
+                .HasMaxLength(120);
+
+            e.Property(x => x.Description)
+                .HasMaxLength(500);
+
+            e.Property(x => x.Price)
+                .HasPrecision(18, 2);
+
+            e.Property(x => x.IsActive)
+                .IsRequired();
+
+            e.Property(x => x.CreatedAt)
+                .IsRequired();
+
+            e.Property(x => x.OwnerType)
+                .IsRequired()
+                .HasConversion<int>(); 
+
+            e.HasOne(x => x.Owner)
+                .WithMany(o => o.Products)
+                .HasForeignKey(x => x.OwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(x => x.Name);
+        });
+
+        modelBuilder.Entity<ReportEntryProductCatalog>(e =>
+        {
+            e.ToTable("ReportEntryProductCatalogs");
+
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.ProductNameSnapshot)
+                .HasMaxLength(200);
+
+            e.Property(x => x.PriceSnapshot)
+                .HasPrecision(18, 2);
+
+            e.Property(x => x.TotalValue)
+                .HasPrecision(18, 2);
+
+            e.HasOne(x => x.ReportEntry)
+                .WithMany(x => x.Products)
+                .HasForeignKey(x => x.ReportEntryId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -82,6 +82,73 @@ namespace MusaReport.Infrastructure.Migrations
                     b.ToTable("Clients", (string)null);
                 });
 
+            modelBuilder.Entity("MusaReport.Domain.Entities.ExternalOwner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("CommissionRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ExternalOwners");
+                });
+
+            modelBuilder.Entity("MusaReport.Domain.Entities.ProductCatalog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<Guid?>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("OwnerType")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("ProductCatalogs", (string)null);
+                });
+
             modelBuilder.Entity("MusaReport.Domain.Entities.Professional", b =>
                 {
                     b.Property<Guid>("Id")
@@ -219,6 +286,41 @@ namespace MusaReport.Infrastructure.Migrations
                     b.ToTable("ReportEntries");
                 });
 
+            modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntryProductCatalog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("PriceSnapshot")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ProductNameSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ReportEntryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("TotalValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportEntryId");
+
+                    b.ToTable("ReportEntryProductCatalogs", (string)null);
+                });
+
             modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntryServiceCatalog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -299,6 +401,16 @@ namespace MusaReport.Infrastructure.Migrations
                     b.ToTable("ServiceCatalogs", (string)null);
                 });
 
+            modelBuilder.Entity("MusaReport.Domain.Entities.ProductCatalog", b =>
+                {
+                    b.HasOne("MusaReport.Domain.Entities.ExternalOwner", "Owner")
+                        .WithMany("Products")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Owner");
+                });
+
             modelBuilder.Entity("MusaReport.Domain.Entities.ProfessionalCommissionPolicy", b =>
                 {
                     b.HasOne("MusaReport.Domain.Entities.Professional", "Professional")
@@ -308,6 +420,17 @@ namespace MusaReport.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Professional");
+                });
+
+            modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntryProductCatalog", b =>
+                {
+                    b.HasOne("MusaReport.Domain.Entities.ReportEntry", "ReportEntry")
+                        .WithMany("Products")
+                        .HasForeignKey("ReportEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ReportEntry");
                 });
 
             modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntryServiceCatalog", b =>
@@ -321,8 +444,15 @@ namespace MusaReport.Infrastructure.Migrations
                     b.Navigation("ReportEntry");
                 });
 
+            modelBuilder.Entity("MusaReport.Domain.Entities.ExternalOwner", b =>
+                {
+                    b.Navigation("Products");
+                });
+
             modelBuilder.Entity("MusaReport.Domain.Entities.ReportEntry", b =>
                 {
+                    b.Navigation("Products");
+
                     b.Navigation("Services");
                 });
 #pragma warning restore 612, 618

@@ -56,6 +56,10 @@ public sealed partial class ReportsCreatePage : Page
         await ViewModel.SaveConfirmedAsync();
     }
 
+    // =============================
+    // PROFESIONALES
+    // =============================
+
     private void ProDrop_Click(object sender, RoutedEventArgs e)
     {
         if (ShouldSuppressOpen()) return;
@@ -64,6 +68,14 @@ public sealed partial class ReportsCreatePage : Page
 
     private void ProFlyout_Opening(object sender, object e)
     {
+        if (sender is Flyout flyout && ProDrop != null)
+        {
+            if (flyout.Content is FrameworkElement content)
+            {
+                content.Width = ProDrop.ActualWidth;
+            }
+        }
+
         ViewModel.ProfessionalSearch = "";
         ViewModel.ApplyProfessionalSuggestions("");
         ProSearchBox.Focus(FocusState.Programmatic);
@@ -82,6 +94,10 @@ public sealed partial class ReportsCreatePage : Page
         ProFlyout.Hide();
     }
 
+    // =============================
+    // CLIENTES
+    // =============================
+
     private void ClientDrop_Click(object sender, RoutedEventArgs e)
     {
         if (ShouldSuppressOpen()) return;
@@ -90,6 +106,14 @@ public sealed partial class ReportsCreatePage : Page
 
     private void ClientFlyout_Opening(object sender, object e)
     {
+        if (sender is Flyout flyout && ClientDrop != null)
+        {
+            if (flyout.Content is FrameworkElement content)
+            {
+                content.Width = ClientDrop.ActualWidth;
+            }
+        }
+
         ViewModel.ClientSearch = "";
         ViewModel.ApplyClientSuggestions("");
         ClientSearchBox.Focus(FocusState.Programmatic);
@@ -108,6 +132,10 @@ public sealed partial class ReportsCreatePage : Page
         ClientFlyout.Hide();
     }
 
+    // =============================
+    // SERVICIOS
+    // =============================
+
     private void ServiceDrop_Click(object sender, RoutedEventArgs e)
     {
         if (ShouldSuppressOpen()) return;
@@ -116,6 +144,14 @@ public sealed partial class ReportsCreatePage : Page
 
     private void ServiceFlyout_Opening(object sender, object e)
     {
+        if (sender is Flyout flyout && ServiceDrop != null)
+        {
+            if (flyout.Content is FrameworkElement content)
+            {
+                content.Width = ServiceDrop.ActualWidth;
+            }
+        }
+
         ViewModel.ServiceSearch = "";
         ViewModel.ApplyServiceSuggestions("");
         ServiceSearchBox.Focus(FocusState.Programmatic);
@@ -133,5 +169,44 @@ public sealed partial class ReportsCreatePage : Page
 
         SuppressNextOpen();
         ServiceFlyout.Hide();
+    }
+
+    // =============================
+    // PRODUCTOS
+    // =============================
+
+    private void ProductDrop_Click(object sender, RoutedEventArgs e)
+    {
+        if (ShouldSuppressOpen()) return;
+        ProductFlyout.ShowAt(ProductDrop);
+    }
+
+    private void ProductFlyout_Opening(object sender, object e)
+    {
+        if (sender is Flyout flyout && ProductDrop != null)
+        {
+            if (flyout.Content is FrameworkElement content)
+            {
+                content.Width = ProductDrop.ActualWidth;
+            }
+        }
+
+        ViewModel.ProductSearch = "";
+        ViewModel.ApplyProductSuggestions("");
+        ProductSearchBox.Focus(FocusState.Programmatic);
+    }
+
+    private void ProductSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        => ViewModel.ApplyProductSuggestions(ProductSearchBox.Text);
+
+    private void ProductList_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is not ProductCatalog p) return;
+
+        if (!ViewModel.SelectedProducts.Any(x => x.ProductId == p.Id))
+            ViewModel.AddProductCommand.Execute(p);
+
+        SuppressNextOpen();
+        ProductFlyout.Hide();
     }
 }
