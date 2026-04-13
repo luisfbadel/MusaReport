@@ -12,7 +12,7 @@ namespace MusaReport.Domain.Entities
         public string? Phone { get; set; }
         public string? Email { get; set; }
 
-        public decimal CommissionRate { get; set; } 
+        public decimal CommissionRate { get; set; } = 100;
 
         public bool IsActive { get; set; } = true;
 

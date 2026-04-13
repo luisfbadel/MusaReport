@@ -71,49 +71,6 @@ public partial class ReportListViewModel : ObservableObject
     }
 
     [RelayCommand]
-    /*public async Task LoadAsync()
-    {
-        if (_isLoading) return;
-
-        _isLoading = true;
-
-        _cts?.Cancel();
-        _cts = new CancellationTokenSource();
-        var ct = _cts.Token;
-
-        try
-        {
-            ErrorMessage = null;
-
-            await LoadNameDictionariesAsync();
-            await LoadProfessionalFilterOptionsAsync();
-
-            var from = DateOnly.FromDateTime(FromDate.DateTime.Date);
-            var to = DateOnly.FromDateTime(ToDate.DateTime.Date);
-
-            var data = await _reports.GetByDateRangeAsync(from, to, ct);
-
-            if (ct.IsCancellationRequested) return;
-
-            _loaded = data.ToList();
-
-            ResultsTitle = $"Registros: {from:yyyy-MM-dd} → {to:yyyy-MM-dd}";
-
-            ApplyFiltersToRowsAndTotals();
-        }
-        catch (OperationCanceledException)
-        {
-            // normal
-        }
-        catch (Exception ex)
-        {
-            ErrorMessage = ex.Message;
-        }
-        finally
-        {
-            _isLoading = false;
-        }
-    }*/
     public async Task LoadAsync()
     {
         if (!await _loadLock.WaitAsync(0))
@@ -270,7 +227,6 @@ public partial class ReportListViewModel : ObservableObject
 
         SelectedFilterOption = FilterOptions.FirstOrDefault(x => x.Value == ReportRangePreset.Custom);
         UpdateRangeText();
-        //_ = RefreshAsync();
     }
 
     partial void OnToDateChanged(DateTimeOffset value)
@@ -279,7 +235,6 @@ public partial class ReportListViewModel : ObservableObject
 
         SelectedFilterOption = FilterOptions.FirstOrDefault(x => x.Value == ReportRangePreset.Custom);
         UpdateRangeText();
-        //_ = RefreshAsync();
     }
 
     private void BuildFilterOptions()
@@ -384,13 +339,20 @@ public partial class ReportListViewModel : ObservableObject
             var services = entry.Services ?? Enumerable.Empty<ReportEntryServiceCatalog>();
             var products = entry.Products ?? Enumerable.Empty<ReportEntryProductCatalog>();
 
-            var servicesText = !services.Any()
-                ? "Sin servicios"
-                : string.Join(", ", services.Select(s => s.ServiceNameSnapshot));
+            var servicesText = services.Any()
+                ? string.Join(", ", services.Select(s => s.ServiceNameSnapshot))
+                : "";
 
-            var productsText = !products.Any()
-                ? "Sin productos"
-                : string.Join(", ", products.Select(p => $"{p.ProductNameSnapshot} x{p.Quantity}"));
+            var productsText = products.Any()
+                ? string.Join(", ", products.Select(p => $"{p.ProductNameSnapshot} x{p.Quantity}"))
+                : "";
+
+            var saleText = string.Join(", ",
+                new[] { servicesText, productsText }
+                .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+            if (string.IsNullOrWhiteSpace(saleText))
+                saleText = "Sin servicios";
 
             var duration = TimeSpan.FromMinutes(entry.TotalDurationMinutes);
 
@@ -400,8 +362,8 @@ public partial class ReportListViewModel : ObservableObject
                 DateText = entry.ServiceDate.ToString("yyyy-MM-dd"),
                 Professional = proName,
                 Client = clientName,
-                Services = servicesText,
-                Products = productsText,
+                Services = saleText,
+                //Products = productsText,
                 StartTime = entry.StartTime.ToString("h:mm tt", culture),
                 EndTime = entry.EndTime.ToString("h:mm tt", culture),
                 Duration = FormatDuration(duration),
@@ -415,7 +377,6 @@ public partial class ReportListViewModel : ObservableObject
             });
         }
 
-        // 🔥 ESTE ES EL FIX
         App.MainWindow.DispatcherQueue.TryEnqueue(() =>
         {
             Rows.Clear();
@@ -428,71 +389,6 @@ public partial class ReportListViewModel : ObservableObject
             RebuildTotalsFromEntries(filtered);
         });
     }
-    /*  private void ApplyFiltersToRowsAndTotals()
-      {
-          var from = DateOnly.FromDateTime(FromDate.DateTime.Date);
-          var to = DateOnly.FromDateTime(ToDate.DateTime.Date);
-          var proId = SelectedProfessionalFilter?.Value;
-
-          var filtered = _loaded.Where(x =>
-              x.ServiceDate >= from &&
-              x.ServiceDate <= to &&
-              (proId is null || x.ProfessionalId == proId.Value)).ToList();
-
-          var culture = CultureInfo.GetCultureInfo("es-CO");
-
-          var newRows = new List<ReportListRow>();
-
-          foreach (var entry in filtered
-              .OrderByDescending(x => x.ServiceDate)
-              .ThenBy(x => x.StartTime))
-          {
-              var proName = _proNames.TryGetValue(entry.ProfessionalId, out var pn) ? pn : "—";
-              var clientName = _clientNames.TryGetValue(entry.ClientId, out var cn) ? cn : "—";
-
-              var services = entry.Services ?? Enumerable.Empty<ReportEntryServiceCatalog>();
-              var products = entry.Products ?? Enumerable.Empty<ReportEntryProductCatalog>();
-
-              var servicesText = !services.Any()
-                  ? "Sin servicios"
-                  : string.Join(", ", services.Select(s => s.ServiceNameSnapshot));
-
-              var productsText = !products.Any()
-                  ? "Sin productos"
-                  : string.Join(", ", products.Select(p => $"{p.ProductNameSnapshot} x{p.Quantity}"));
-
-              var duration = TimeSpan.FromMinutes(entry.TotalDurationMinutes);
-
-              newRows.Add(new ReportListRow
-              {
-                  Date = entry.ServiceDate.ToDateTime(TimeOnly.MinValue),
-                  DateText = entry.ServiceDate.ToString("yyyy-MM-dd"),
-                  Professional = proName,
-                  Client = clientName,
-                  Services = servicesText,
-                  Products = productsText,
-                  StartTime = entry.StartTime.ToString("h:mm tt", CultureInfo.GetCultureInfo("es-CO")),
-                  EndTime = entry.EndTime.ToString("h:mm tt", CultureInfo.GetCultureInfo("es-CO")),
-                  Duration = FormatDuration(duration),
-                  TotalValue = entry.TotalValue.ToString("C0"),
-                  PaymentMethod = entry.PaymentMethod.ToSpanish(),
-                  BookingSource = entry.BookingSource.ToSpanish(),
-                  ProfessionalId = entry.ProfessionalId,
-                  ClientId = entry.ClientId,
-                  PaymentMethodEnum = entry.PaymentMethod,
-                  TotalValueDecimal = entry.TotalValue
-              });
-          }
-
-          Rows.Clear();
-
-          foreach (var row in newRows)
-          {
-              Rows.Add(row);
-          }
-
-          RebuildTotalsFromEntries(filtered);
-      }*/
 
     private void RebuildTotalsFromEntries(IReadOnlyList<ReportEntry> entries)
     {

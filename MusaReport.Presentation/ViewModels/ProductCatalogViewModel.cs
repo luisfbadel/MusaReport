@@ -52,7 +52,7 @@ public partial class ProductCatalogViewModel : ObservableObject
     [ObservableProperty] private string newOwnerName = "";
     [ObservableProperty] private string? newOwnerPhone;
     [ObservableProperty] private string? newOwnerEmail;
-    [ObservableProperty] private string newOwnerCommissionText = "0";
+    [ObservableProperty] private string newOwnerCommissionText = "100";
 
     public bool IsFormReadOnly => IsDetailsOpen && !IsEditing;
     public bool IsExternal => SelectedOwnerTypeOption?.Value == OwnerType.External;
@@ -355,7 +355,7 @@ public partial class ProductCatalogViewModel : ObservableObject
             NewOwnerName = "";
             NewOwnerPhone = null;
             NewOwnerEmail = null;
-            NewOwnerCommissionText = "0";
+            NewOwnerCommissionText = "100";
 
             var newOwner = owners.LastOrDefault();
 

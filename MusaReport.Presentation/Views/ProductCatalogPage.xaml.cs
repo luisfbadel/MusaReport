@@ -65,17 +65,17 @@ public sealed partial class ProductsPage : Page
             Mode = BindingMode.TwoWay
         });
 
-        var commissionBox = new TextBox { Header = "Comisión (%)" };
+        /*var commissionBox = new TextBox { Header = "Comisión (%)" };
         commissionBox.SetBinding(TextBox.TextProperty, new Binding
         {
             Path = new PropertyPath("NewOwnerCommissionText"),
             Mode = BindingMode.TwoWay
-        });
+        });*/
 
         panel.Children.Add(nameBox);
         panel.Children.Add(phoneBox);
         panel.Children.Add(emailBox);
-        panel.Children.Add(commissionBox);
+        //panel.Children.Add(commissionBox);
 
         dialog.Content = panel;
 

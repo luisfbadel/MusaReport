@@ -13,7 +13,6 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- TÍTULO -->
         <TextBlock Grid.Row="0"
                    Text="Productos"
                    FontSize="24"
@@ -25,7 +24,6 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- ================= FORMULARIO ================= -->
             <mui:Expander Grid.Row="0"
                           Header="Formulario"
                           IsExpanded="True"
@@ -40,7 +38,6 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- CAMPOS -->
                     <Grid Grid.Row="0" RowSpacing="10" ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -55,25 +52,21 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- Nombre -->
                         <TextBox Grid.Row="0" Grid.Column="0"
                                  PlaceholderText="Nombre del producto *"
                                  Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  IsReadOnly="{Binding IsFormReadOnly}"/>
 
-                        <!-- (dejamos columna 1 libre para mantener layout consistente) -->
                         <TextBox Grid.Row="0" Grid.Column="1"
                                  PlaceholderText="(Opcional)"
                                  IsEnabled="False"
                                  Opacity="0"/>
 
-                        <!-- Descripción -->
                         <TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
                                  PlaceholderText="Descripción (opcional)"
                                  Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  IsReadOnly="{Binding IsFormReadOnly}"/>
 
-                        <!-- Precio -->
                         <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Spacing="4">
                             <TextBlock Text="Precio (COP) *" Opacity="0.75"/>
                             <TextBox PlaceholderText="Ej: 10000"
@@ -100,13 +93,11 @@
                         </StackPanel >
                     </Grid>
 
-                    <!-- ERROR -->
                     <TextBlock Grid.Row="1"
                                Text="{Binding ErrorMessage}"
                                Foreground="Tomato"
                                TextWrapping="Wrap"/>
 
-                    <!-- BOTONES -->
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
 
                         <Button Content="Agregar"
@@ -134,7 +125,6 @@
                 </Grid>
             </mui:Expander>
 
-            <!-- ================= LISTADO ================= -->
             <mui:Expander Grid.Row="1"
                           Header="Buscar y listado"
                           IsExpanded="True"
@@ -147,7 +137,6 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <!-- BUSCADOR -->
                     <Grid Grid.Row="0" ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -162,7 +151,6 @@
                                 Command="{Binding LoadCommand}"/>
                     </Grid>
 
-                    <!-- LISTA -->
                     <ListView Grid.Row="1"
                         x:Name="ProductsList"
                         ItemsSource="{Binding Products}"
@@ -182,7 +170,6 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <!-- INFO -->
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="{Binding Name}" FontSize="16"/>
 
@@ -197,7 +184,6 @@
                                         </StackPanel>
                                     </StackPanel>
 
-                                    <!-- ACCIONES -->
                                     <StackPanel Grid.Column="1"
                                                 Orientation="Horizontal"
                                                 Spacing="6"

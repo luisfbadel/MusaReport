@@ -254,7 +254,7 @@ public partial class CommissionsViewModel : ObservableObject
             var proName = _proNames.TryGetValue(entry.ProfessionalId, out var pn) ? pn : "—";
             var clientName = _clientNames.TryGetValue(entry.ClientId, out var cn) ? cn : "—";
 
-            if (entry.Services is null || entry.Services.Count == 0)
+            if ((entry.Services is null || entry.Services.Count == 0) || (entry.Products is null || entry.Products.Count == 0))
                 continue;
 
             foreach (var s in entry.Services)
@@ -287,6 +287,37 @@ public partial class CommissionsViewModel : ObservableObject
 
                     LocalShare = s.LocalShareSnapshot,
                     LocalShareText = s.LocalShareSnapshot.ToString("C0", culture),
+                });
+            }
+
+            foreach (var p in entry.Products)
+            {
+                Rows.Add(new CommissionRow
+                {
+                    Date = entry.ServiceDate.ToDateTime(TimeOnly.MinValue),
+                    DateText = entry.ServiceDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    StartTime = entry.StartTime.ToString("h:mm tt", culture),
+                    EndTime = entry.EndTime.ToString("h:mm tt", culture),
+
+                    ProfessionalId = entry.ProfessionalId,
+                    Professional = proName,
+
+                    ClientId = entry.ClientId,
+                    Client = clientName,
+
+                    ServiceName = $"[Producto] {p.ProductNameSnapshot}",
+
+                    Price = p.TotalValue,
+                    PriceText = p.TotalValue.ToString("C0", culture),
+
+                    CommissionRate = 0,
+                    CommissionRateText = "0%",
+
+                    ProfessionalShare = 0,
+                    ProfessionalShareText = "$ 0",
+
+                    LocalShare = p.TotalValue,
+                    LocalShareText = p.TotalValue.ToString("C0", culture),
                 });
             }
         }
@@ -342,7 +373,7 @@ public partial class CommissionsViewModel : ObservableObject
             var proName = _proNames.TryGetValue(entry.ProfessionalId, out var pn) ? pn : "—";
             var clientName = _clientNames.TryGetValue(entry.ClientId, out var cn) ? cn : "—";
 
-            if (entry.Services is null || entry.Services.Count == 0)
+            if ((entry.Services is null || entry.Services.Count == 0) || (entry.Products is null || entry.Products.Count == 0))
                 continue;
 
             foreach (var s in entry.Services)
@@ -375,6 +406,37 @@ public partial class CommissionsViewModel : ObservableObject
 
                     LocalShare = s.LocalShareSnapshot,
                     LocalShareText = s.LocalShareSnapshot.ToString("C0", culture),
+                });
+            }
+
+            foreach (var p in entry.Products)
+            {
+                rows.Add(new CommissionRow
+                {
+                    Date = entry.ServiceDate.ToDateTime(TimeOnly.MinValue),
+                    DateText = entry.ServiceDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    StartTime = entry.StartTime.ToString("h:mm tt", culture),
+                    EndTime = entry.EndTime.ToString("h:mm tt", culture),
+
+                    ProfessionalId = entry.ProfessionalId,
+                    Professional = proName,
+
+                    ClientId = entry.ClientId,
+                    Client = clientName,
+
+                    ServiceName = $"[Producto] {p.ProductNameSnapshot}",
+
+                    Price = p.TotalValue,
+                    PriceText = p.TotalValue.ToString("C0", culture),
+
+                    CommissionRate = 0,
+                    CommissionRateText = "0%",
+
+                    ProfessionalShare = 0,
+                    ProfessionalShareText = "$ 0",
+
+                    LocalShare = p.TotalValue,
+                    LocalShareText = p.TotalValue.ToString("C0", culture),
                 });
             }
         }
