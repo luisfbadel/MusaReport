@@ -10,17 +10,25 @@ public sealed class ReportService
     private readonly IServiceCatalogRepository _services;
     private readonly IProfessionalCommissionPolicyRepository _commissionPolicies;
     private readonly IProductCatalogRepository _products;
+    private readonly IFinancialMovementService _financialMovementService;
+    private readonly IUnitOfWork _unitOfWork;
 
     public ReportService(
         IReportRepository reports,
         IServiceCatalogRepository services,
         IProductCatalogRepository products,
-        IProfessionalCommissionPolicyRepository commissionPolicies)
+        IProfessionalCommissionPolicyRepository commissionPolicies,
+        IFinancialMovementService financialMovementService,
+        IUnitOfWork unitOfWork
+        )
+
     {
         _reports = reports;
         _services = services;
         _products = products;
         _commissionPolicies = commissionPolicies;
+        _financialMovementService = financialMovementService;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task CreateAsync(CreateReportRequest req, CancellationToken ct = default)
@@ -28,7 +36,6 @@ public sealed class ReportService
         if (req.ProfessionalId == Guid.Empty) throw new ArgumentException("Profesional es obligatorio.");
         if (req.ClientId == Guid.Empty) throw new ArgumentException("Cliente es obligatorio.");
 
-        // NUEVO: permitir servicios o productos
         if ((req.ServiceCatalogIds is null || req.ServiceCatalogIds.Count == 0) &&
             (req.Products is null || req.Products.Count == 0))
         {
@@ -41,9 +48,6 @@ public sealed class ReportService
 
         var commissionRate = policy.CommissionRate;
 
-        // =========================
-        // 🔹 SERVICIOS
-        // =========================
         var selectedServices = new List<ServiceCatalog>();
 
         if (req.ServiceCatalogIds is not null && req.ServiceCatalogIds.Any())
@@ -66,9 +70,6 @@ public sealed class ReportService
         var totalMinutes = selectedServices.Sum(x => x.DurationMinutes);
         var totalServicesValue = selectedServices.Sum(x => x.Price);
 
-        // =========================
-        // 🔹 PRODUCTOS
-        // =========================
         var selectedProducts = new List<(ProductCatalog product, int quantity)>();
 
         if (req.Products is not null && req.Products.Any())
@@ -92,9 +93,6 @@ public sealed class ReportService
 
         var totalProductsValue = selectedProducts.Sum(x => x.product.Price * x.quantity);
 
-        // =========================
-        // 🔹 TIEMPOS (solo servicios afectan agenda)
-        // =========================
         var newStart = req.StartTime;
         var newEnd = req.StartTime.AddMinutes(totalMinutes);
 
@@ -135,9 +133,6 @@ public sealed class ReportService
             }
         }
 
-        // =========================
-        // 🔹 CREAR ENTRY
-        // =========================
         var entry = new ReportEntry
         {
             ProfessionalId = req.ProfessionalId,
@@ -149,9 +144,9 @@ public sealed class ReportService
             TotalValue = totalServicesValue + totalProductsValue,
             PaymentMethod = req.PaymentMethod,
             BookingSource = req.BookingSource,
-            CreatedAt = DateTime.UtcNow//,
+            CreatedAt = DateTime.UtcNow
         };
-            // 🔹 Servicios
+
             foreach (var s in selectedServices)
             {
                 var proShare = Math.Round(s.Price * commissionRate, 2, MidpointRounding.AwayFromZero);
@@ -168,36 +163,7 @@ public sealed class ReportService
                     LocalShareSnapshot = localShare
                 });
             }
-        /* Services = selectedServices.Select(s =>
-         {
-             var proShare = Math.Round(s.Price * commissionRate, 2, MidpointRounding.AwayFromZero);
-             var localShare = s.Price - proShare;
 
-             return new ReportEntryServiceCatalog
-             {
-                 ServiceCatalogId = s.Id,
-                 ServiceNameSnapshot = s.Name,
-                 DurationMinutesSnapshot = s.DurationMinutes,
-                 PriceSnapshot = s.Price,
-                 CommissionRateSnapshot = commissionRate,
-                 ProfessionalShareSnapshot = proShare,
-                 LocalShareSnapshot = localShare
-             };
-         }).ToList(),*/
-
-        // NUEVO: Producto
-        /*Products = selectedProducts.Select(p =>
-            {
-                return new ReportEntryProductCatalog
-                {
-                    ProductId = p.product.Id,
-                    ProductNameSnapshot = p.product.Name,
-                    PriceSnapshot = p.product.Price,
-                    Quantity = p.quantity,
-                    TotalValue = p.product.Price * p.quantity
-                };
-            }).ToList()
-        };*/
         foreach (var p in selectedProducts)
         {
             entry.Products.Add(new ReportEntryProductCatalog
@@ -211,6 +177,13 @@ public sealed class ReportService
         }
 
         await _reports.AddAsync(entry, ct);
+
+        if ((entry.Services == null || !entry.Services.Any()) && (entry.Products == null || !entry.Products.Any()))
+            throw new InvalidOperationException("El reporte no tiene Servicios y/o Productos para generar movimientos financieros.");
+
+            await _financialMovementService.GenerateFromReportEntry(entry);
+            await _unitOfWork.SaveChangesAsync();
+
     }
 
     public Task<IReadOnlyList<ReportEntry>> GetByDateRangeAsync(DateOnly from, DateOnly to, CancellationToken ct = default)

@@ -50,6 +50,13 @@ public partial class App : WinUIApplication
                 services.AddScoped<IProfessionalCommissionPolicyRepository, EfProfessionalCommissionPolicyRepository>();
                 services.AddScoped<IProductCatalogRepository, EfProductCatalogRepository>();
                 services.AddScoped<IExternalOwnerRepository, EfExternalOwnerRepository>();
+                services.AddScoped<IFinancialMovementRepository, EfFinancialMovementRepository>();
+                services.AddScoped<IFinancialMovementService, FinancialMovementService>();
+                services.AddScoped<IExpenseRepository, EfExpenseRepository>();
+                services.AddScoped<IExpenseService, ExpenseService>();
+                services.AddScoped<IExpenseCategoryRepository, EfExpenseCategoryRepository>();
+                services.AddScoped<IExpenseCategoryService, ExpenseCategoryService>();
+                services.AddScoped<IUnitOfWork, UnitOfWork>();
 
                 // Services
                 services.AddScoped<ProfessionalService>();
@@ -60,6 +67,10 @@ public partial class App : WinUIApplication
                 services.AddScoped<ProfessionalCommissionService>();
                 services.AddTransient<CommissionsExportService>();
                 services.AddScoped<ExternalOwnerService>();
+                services.AddScoped<ExpenseService>();
+                services.AddScoped<FinancialMovementService>();
+                services.AddScoped<FinancialReportService>();
+                services.AddScoped<FinancialSummaryService>();
 
 
                 // Navigation
@@ -74,6 +85,8 @@ public partial class App : WinUIApplication
                 services.AddTransient<ReportListViewModel>();
                 services.AddTransient<CommissionsViewModel>();
                 services.AddTransient<ProductCatalogViewModel>();
+                services.AddTransient<ExpenseViewModel>();
+                services.AddTransient<FinancialSummaryViewModel>();
 
                 services.AddTransient<MainWindow>();
             })

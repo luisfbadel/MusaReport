@@ -15,6 +15,8 @@ public sealed class MusaReportDbContext : DbContext
     public DbSet<ProductCatalog> ProductCatalogs => Set<ProductCatalog>();
     public DbSet<ExternalOwner> ExternalOwners => Set<ExternalOwner>();
     public DbSet<ReportEntryProductCatalog> ReportEntryProductCatalogs => Set<ReportEntryProductCatalog>();
+    public DbSet<FinancialMovement> FinancialMovements => Set<FinancialMovement>();
+    public DbSet<ExpenseCategory> ExpenseCategories => Set<ExpenseCategory>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -184,5 +186,76 @@ public sealed class MusaReportDbContext : DbContext
                 .HasForeignKey(x => x.ReportEntryId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<Expense>(e =>
+        {
+            e.ToTable("Expenses");
+
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Amount).IsRequired();
+            e.Property(x => x.Date).IsRequired();
+
+            e.Property(x => x.Observation).HasMaxLength(200);
+            e.Property(x => x.Type).IsRequired();
+
+            e.HasOne(x => x.ExpenseCategory)
+             .WithMany()
+             .HasForeignKey(x => x.ExpenseCategoryId)
+             .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ExpenseCategory>(e =>
+        {
+            e.ToTable("ExpenseCategories");
+
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Name)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            e.Property(x => x.IsActive)
+                .IsRequired();
+
+            e.HasIndex(x => x.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<FinancialMovement>(e =>
+        {
+            e.ToTable("FinancialMovements");
+
+            e.HasKey(x => x.Id);
+
+            e.Property(x => x.Date)
+                .IsRequired();
+
+            e.Property(x => x.Amount)
+                .IsRequired()
+                .HasColumnType("decimal(18,2)");
+
+            e.Property(x => x.Type)
+                .IsRequired();
+
+            e.Property(x => x.ExpenseCategoryId)
+                .IsRequired();
+
+            e.Property(x => x.Observation)
+                .HasMaxLength(100);
+
+            e.Property(x => x.Origin)
+                .IsRequired();
+
+            e.HasOne<ExpenseCategory>()
+               .WithMany()
+               .HasForeignKey(x => x.ExpenseCategoryId)
+               .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(x => x.Date);
+            e.HasIndex(x => x.Type);
+            e.HasIndex(x => x.ReferenceId);
+            e.HasIndex(x => x.ExpenseCategoryId); 
+        });
+
     }
 }

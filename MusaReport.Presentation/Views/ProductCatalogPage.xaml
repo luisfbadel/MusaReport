@@ -89,7 +89,7 @@
                            Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibilityConverter}}" />
                             <Button Content="+ Nuevo proveedor"
                            Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibilityConverter}}"
-                           Click="OpenNewOwnerDialog_Click" />
+                            />
                         </StackPanel >
                     </Grid>
 

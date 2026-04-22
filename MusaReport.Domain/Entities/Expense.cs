@@ -1,11 +1,14 @@
-﻿namespace MusaReport.Domain.Entities;
+﻿using MusaReport.Domain.Enums;
+
+namespace MusaReport.Domain.Entities;
 
 public sealed class Expense
 {
     public Guid Id { get; init; } = Guid.NewGuid();
-    public DateOnly Date { get; set; }  
+    public DateTime Date { get; set; }
     public decimal Amount { get; set; }
-    public string Category { get; set; } = ""; 
-    public string? Notes { get; set; }
-    public DateTime CreatedAt { get; set; }
+    public Guid ExpenseCategoryId { get; set; }
+    public ExpenseCategory ExpenseCategory { get; set; } = null!;
+    public string Observation { get; set; } = string.Empty;
+    public MovementType Type { get; set; }
 }

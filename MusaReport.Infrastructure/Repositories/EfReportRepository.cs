@@ -14,7 +14,6 @@ public sealed class EfReportRepository : IReportRepository
     public async Task AddAsync(ReportEntry entry, CancellationToken ct = default)
     {
         _db.ReportEntries.Add(entry);
-        await _db.SaveChangesAsync(ct);
     }
 
     public async Task<IReadOnlyList<ReportEntry>> GetByDateRangeAsync(
