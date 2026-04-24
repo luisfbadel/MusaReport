@@ -83,4 +83,11 @@ public sealed class EfProfessionalRepository : IProfessionalRepository
 
     public Task<bool> ExistsByPhoneOtherAsync(Guid id, string phone, CancellationToken ct = default)
         => _db.Professionals.AnyAsync(x => x.Id != id && x.Phone == phone, ct);
+
+    public async Task<Professional?> GetByIdAsync(Guid id)
+    {
+        return await _db.Professionals
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == id);
+    }
 }

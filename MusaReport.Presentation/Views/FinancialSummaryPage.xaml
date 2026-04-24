@@ -26,16 +26,21 @@
                     <StackPanel Orientation="Horizontal" Spacing="10">
 
                         <CalendarDatePicker
-                    Date="{Binding FromDate, Mode=TwoWay}"
-                    PlaceholderText="Desde"/>
+                        Date="{Binding FromDate, Mode=TwoWay}"
+                        PlaceholderText="Desde"/>
 
                         <CalendarDatePicker
-                    Date="{Binding ToDate, Mode=TwoWay}"
-                    PlaceholderText="Hasta"/>
+                        Date="{Binding ToDate, Mode=TwoWay}"
+                        PlaceholderText="Hasta"/>
 
                         <Button Content="Consultar"
                         Command="{Binding LoadCommand}"
                         Style="{StaticResource AccentButtonStyle}"/>
+
+                        <Button Content="Exportar Detalle a Excel"
+                        Command="{Binding ExportExcelCommand}"
+                        Background="#107C41"
+                        Foreground="White"/>
                     </StackPanel>
                 </Border>
 

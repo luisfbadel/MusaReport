@@ -17,10 +17,11 @@
             <NavigationViewItem Content="Clientes" Tag="clients" Icon="People"/>
             <NavigationViewItem Content="Servicios" Tag="services" Icon="Repair"/>
             <NavigationViewItem Content="Productos" Tag="products" Icon="Shop"/>
+            <NavigationViewItem Content="Categorías" Tag="categories" Icon="Tag"/>
             <NavigationViewItem Content="Costos y Gastos" Tag="expenses" Icon="Calculator"/>
             <NavigationViewItem Content="PyG" Tag="financialSummary" Icon="Library"/>
         </NavigationView.MenuItems>
-
+        
         <Frame x:Name="ContentFrame"/>
     </NavigationView>
 </Page>

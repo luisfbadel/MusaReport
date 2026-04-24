@@ -16,4 +16,5 @@ public interface IProfessionalRepository
     Task<bool> ExistsByDocumentOtherAsync(Guid id, DocumentType documentType, string documentNumber, CancellationToken ct = default);
     Task<bool> ExistsByEmailOtherAsync(Guid id, string email, CancellationToken ct = default);
     Task<bool> ExistsByPhoneOtherAsync(Guid id, string phone, CancellationToken ct = default);
+    Task<Professional?> GetByIdAsync(Guid id);
 }

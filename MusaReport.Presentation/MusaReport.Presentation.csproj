@@ -70,6 +70,11 @@
     <ProjectReference Include="..\MusaReport.Infrastructure\MusaReport.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Page Update="Views\ExpenseCategoryPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup>
     <Page Update="Views\FinancialSummaryPage.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>

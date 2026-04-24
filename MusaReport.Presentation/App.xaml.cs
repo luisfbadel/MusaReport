@@ -11,7 +11,7 @@ using MusaReport.Presentation.Services;
 using MusaReport.Presentation.ViewModels;
 using QuestPDF.Infrastructure;
 using System;
-
+using System.Threading.Tasks;
 using WinUIApplication = Microsoft.UI.Xaml.Application;
 
 namespace MusaReport.Presentation;
@@ -20,6 +20,7 @@ public partial class App : WinUIApplication
 {
     public static IHost Host { get; private set; } = null!;
     public static Window MainWindow { get; private set; } = null!;
+
 
     public App()
     {
@@ -40,7 +41,6 @@ public partial class App : WinUIApplication
                          ?? throw new InvalidOperationException("Missing ConnectionStrings:MusaReportDb in appsettings.json");
 
                 services.AddDbContext<MusaReportDbContext>(opt => opt.UseSqlServer(cs));
-
 
                 // Repositories 
                 services.AddScoped<IProfessionalRepository, EfProfessionalRepository>();
@@ -87,7 +87,7 @@ public partial class App : WinUIApplication
                 services.AddTransient<ProductCatalogViewModel>();
                 services.AddTransient<ExpenseViewModel>();
                 services.AddTransient<FinancialSummaryViewModel>();
-
+                services.AddTransient<ExpenseCategoryViewModel>();
                 services.AddTransient<MainWindow>();
             })
             .Build();
@@ -97,9 +97,19 @@ public partial class App : WinUIApplication
         db.Database.Migrate();
     }
 
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
+        await InitializeAsync();
         MainWindow = Host.Services.GetRequiredService<MainWindow>();
         MainWindow.Activate();
+    }
+
+    private async Task InitializeAsync()
+    {
+        using var scope = Host.Services.CreateScope();
+
+        var categoryRepo = scope.ServiceProvider.GetRequiredService<IExpenseCategoryRepository>();
+
+        await DataSeeder.SeedAsync(categoryRepo);
     }
 }

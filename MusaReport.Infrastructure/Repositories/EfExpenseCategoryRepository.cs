@@ -14,6 +14,11 @@ namespace MusaReport.Infrastructure.Repositories
             _context = context;
         }
 
+        public async Task<ExpenseCategory?> GetByIdAsync(Guid id)
+        {
+            return await _context.ExpenseCategories
+                .FirstOrDefaultAsync(x => x.Id == id);
+        }
         public async Task<List<ExpenseCategory>> GetActiveAsync()
         {
             return await _context.ExpenseCategories
@@ -24,6 +29,18 @@ namespace MusaReport.Infrastructure.Repositories
         public async Task AddAsync(ExpenseCategory category)
         {
             await _context.ExpenseCategories.AddAsync(category);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> ExistsByNameAsync(string name)
+        {
+            return await _context.ExpenseCategories
+                .AnyAsync(x => x.Name.ToLower() == name.ToLower());
+        }
+
+        public async Task UpdateAsync(ExpenseCategory category)
+        {
+            _context.ExpenseCategories.Update(category);
             await _context.SaveChangesAsync();
         }
 

@@ -1,15 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.UI.Xaml.Controls;
 using MusaReport.Application.Ports;
 using MusaReport.Domain.Entities;
 using MusaReport.Domain.Enums;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Text;
+using System.Linq;
 using System.Threading.Tasks;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MusaReport.Presentation.ViewModels
 {
@@ -20,48 +17,31 @@ namespace MusaReport.Presentation.ViewModels
 
         public ObservableCollection<ExpenseCategory> Categories { get; set; } = new();
 
-        public ExpenseViewModel(IExpenseService expenseService,
-        IExpenseCategoryService categoryService)
+        public ExpenseViewModel(
+            IExpenseService expenseService,
+            IExpenseCategoryService categoryService)
         {
             _expenseService = expenseService;
             _categoryService = categoryService;
-            Date = DateTime.Now;
+
+            Date = DateTimeOffset.Now;
         }
+
+        [ObservableProperty] private DateTimeOffset date;
+        [ObservableProperty] private ExpenseCategory? selectedCategory;
+        [ObservableProperty] private string observation = string.Empty;
+        [ObservableProperty] private string amount = "0";
+        [ObservableProperty] private string? errorMessage;
 
         partial void OnSelectedCategoryChanged(ExpenseCategory? value)
-        {
-            OnPropertyChanged(nameof(CanSave));
-        }
+            => OnPropertyChanged(nameof(CanSave));
 
         partial void OnObservationChanged(string value)
-        {
-            OnPropertyChanged(nameof(CanSave));
-        }
+            => OnPropertyChanged(nameof(CanSave));
 
         partial void OnAmountChanged(string value)
-        {
-            OnPropertyChanged(nameof(CanSave));
-        }
+            => OnPropertyChanged(nameof(CanSave));
 
-        [ObservableProperty] private DateTimeOffset date = DateTimeOffset.Now;
-
-        [ObservableProperty] private string newCategoryName = string.Empty;
-
-        [ObservableProperty] private ExpenseCategory? selectedCategory;
-
-        [ObservableProperty] private string observation = string.Empty;
-
-        [ObservableProperty] private string amount = "0";
-
-        [ObservableProperty] private string? errorMessage;
-        
-        [ObservableProperty] private MovementType selectedType = MovementType.Expense;
-
-        public List<MovementType> Types => new()
-        {
-            MovementType.Expense,
-            MovementType.Cost
-        };
 
         public async Task LoadAsync()
         {
@@ -69,8 +49,13 @@ namespace MusaReport.Presentation.ViewModels
 
             Categories.Clear();
 
-            foreach (var c in categories)
+            foreach (var c in categories
+                .Where(x => x.IsActive &&
+                       (x.Type == MovementType.Cost ||
+                        x.Type == MovementType.Expense)))
+            {
                 Categories.Add(c);
+            }
 
             OnPropertyChanged(nameof(CanSave));
         }
@@ -92,6 +77,12 @@ namespace MusaReport.Presentation.ViewModels
                 return;
             }
 
+            if (SelectedCategory == null)
+            {
+                ErrorMessage = "Debe seleccionar una categoría.";
+                return;
+            }
+
             try
             {
                 var expense = new Expense
@@ -99,8 +90,7 @@ namespace MusaReport.Presentation.ViewModels
                     Date = Date.DateTime,
                     ExpenseCategoryId = SelectedCategory.Id,
                     Observation = Observation,
-                    Amount = parsedAmount,
-                    Type = SelectedType
+                    Amount = parsedAmount
                 };
 
                 await _expenseService.CreateAsync(expense);
@@ -121,6 +111,8 @@ namespace MusaReport.Presentation.ViewModels
             Observation = string.Empty;
             SelectedCategory = null;
             Date = DateTimeOffset.Now;
+
+            OnPropertyChanged(nameof(CanSave));
         }
 
         [RelayCommand]
@@ -130,42 +122,10 @@ namespace MusaReport.Presentation.ViewModels
             ClearForm();
         }
 
-        [RelayCommand]
-        public async Task CreateCategory()
-        {
-            var dialog = new ContentDialog
-            {
-                Title = "Nueva Categoría",
-                Content = new TextBox
-                {
-                    PlaceholderText = "Nombre de la categoría"
-                },
-                PrimaryButtonText = "Guardar",
-                CloseButtonText = "Cancelar",
-                XamlRoot = App.MainWindow.Content.XamlRoot
-            };
-
-            var result = await dialog.ShowAsync();
-
-            if (result == ContentDialogResult.Primary)
-            {
-                var textBox = (TextBox)dialog.Content;
-                var name = textBox.Text;
-
-                if (!string.IsNullOrWhiteSpace(name))
-                {
-                    await _categoryService.CreateAsync(name);
-
-                    await LoadAsync();
-                }
-            }
-        }
-
         public bool CanSave =>
-        SelectedCategory != null &&
-        !string.IsNullOrWhiteSpace(Observation) &&
-        decimal.TryParse(Amount, out var parsed) &&
-        parsed > 0;
-        }
-
+            SelectedCategory != null &&
+            !string.IsNullOrWhiteSpace(Observation) &&
+            decimal.TryParse(Amount, out var parsed) &&
+            parsed > 0;
+    }
 }

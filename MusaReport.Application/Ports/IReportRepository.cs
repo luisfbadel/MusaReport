@@ -24,4 +24,6 @@ public interface IReportRepository
         TimeOnly newStart,
         TimeOnly newEnd,
         CancellationToken ct = default);
+
+    Task<ReportEntry?> GetByIdAsync(Guid id);
 }

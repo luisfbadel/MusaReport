@@ -11,5 +11,8 @@ namespace MusaReport.Application.Ports
         Task AddAsync(ExpenseCategory category);
         Task<ExpenseCategory> GetByNameAsync(string name);
         Task<List<ExpenseCategory>> GetAllAsync();
+        Task<bool> ExistsByNameAsync(string name);
+        Task UpdateAsync(ExpenseCategory category);
+        Task<ExpenseCategory?> GetByIdAsync(Guid id);
     }
 }

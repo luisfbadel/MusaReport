@@ -55,4 +55,14 @@ public sealed class EfReportRepository : IReportRepository
                 newEnd >= x.StartTime)
             .OrderBy(x => x.StartTime)
             .FirstOrDefaultAsync(ct);
+
+    public async Task<ReportEntry?> GetByIdAsync(Guid id)
+    {
+        return await _db.ReportEntries
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Include(x => x.Services)
+            .Include(x => x.Products)
+            .FirstOrDefaultAsync(x => x.Id == id);
+    }
 }

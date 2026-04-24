@@ -26,7 +26,7 @@ namespace MusaReport.Application.Services
                (reportEntry.Products == null || !reportEntry.Products.Any()))
                 return;
 
-            var serviceCategory = await _categoryRepository.GetByNameAsync("Servicios");
+            var serviceCategory = await _categoryRepository.GetByNameAsync("Ventas");
             
             var commissionCategory = await _categoryRepository.GetByNameAsync("Comisiones");
 

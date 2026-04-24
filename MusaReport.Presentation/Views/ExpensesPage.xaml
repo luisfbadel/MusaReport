@@ -18,21 +18,14 @@
 
                 <StackPanel Spacing="12">
 
-                    <TextBlock Text="Formulario"
-                       FontSize="16"
+                    <TextBlock Text="Costos y Gastos"
+                       FontSize="24"
                        FontWeight="SemiBold"/>
 
                     <StackPanel Spacing="4">
-                        <TextBlock Text="Fecha Gasto" Opacity="0.75"/>
+                        <TextBlock Text="Fecha" Opacity="0.75"/>
                         <CalendarDatePicker Date="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                         Width="250"/>
-                    </StackPanel>
-
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="Tipo" Opacity="0.75"/>
-                        <ComboBox Width="250"
-                          ItemsSource="{Binding Types}"
-                          SelectedItem="{Binding SelectedType, Mode=TwoWay}" />
                     </StackPanel>
 
                     <StackPanel Spacing="4">
@@ -43,16 +36,13 @@
                               ItemsSource="{Binding Categories}"
                               SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" 
                                DisplayMemberPath="Name"/>
-
-                            <Button Content="+ Nueva"
-                            Command="{Binding CreateCategoryCommand}" />
                         </StackPanel>
                     </StackPanel>
 
                     <StackPanel Spacing="4">
                         <TextBlock Text="Observación" Opacity="0.75"/>
                         <TextBox Text="{Binding Observation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         PlaceholderText="Descripción del gasto"
+                         PlaceholderText="Descripción del Costo o Gasto"
                          Width="500"/>
                     </StackPanel>
 
