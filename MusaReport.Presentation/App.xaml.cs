@@ -9,6 +9,7 @@ using MusaReport.Infrastructure.Repositories;
 using MusaReport.Infrastructure.Storage;
 using MusaReport.Presentation.Services;
 using MusaReport.Presentation.ViewModels;
+using MusaReport.Presentation.ViewModels.Dashboard;
 using QuestPDF.Infrastructure;
 using System;
 using System.Threading.Tasks;
@@ -89,6 +90,11 @@ public partial class App : WinUIApplication
                 services.AddTransient<FinancialSummaryViewModel>();
                 services.AddTransient<ExpenseCategoryViewModel>();
                 services.AddTransient<MainWindow>();
+                services.AddTransient<FinancialAnalyticsService>();
+                services.AddTransient<MonthlyIncomeViewModel>();
+                services.AddTransient<TopEmployeesViewModel>();
+                services.AddTransient<GrowthViewModel>();
+                services.AddTransient<DashboardViewModel>();
             })
             .Build();
 

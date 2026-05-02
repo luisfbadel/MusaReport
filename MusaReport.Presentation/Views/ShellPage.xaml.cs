@@ -77,6 +77,10 @@ public sealed partial class ShellPage : Page
             case "financialSummary":
                 ContentFrame.Navigate(typeof(FinancialSummaryPage));
                 break;
+
+            case "dashboard":
+                ContentFrame.Navigate(typeof(DashboardPage));
+                break;
         }
     }
 }

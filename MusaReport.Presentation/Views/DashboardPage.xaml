@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="MusaReport.Presentation.Views.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MusaReport.Presentation.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:lvc="using:LiveChartsCore.SkiaSharpView.WinUI"
+    mc:Ignorable="d">
+
+    <Grid Padding="20">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- TÍTULO -->
+        <TextBlock Text="Musa Analitycs"
+               FontSize="28"
+               FontWeight="SemiBold"/>
+
+        <!-- KPIs -->
+        <Grid Grid.Row="1" Margin="0,20,0,20" ColumnSpacing="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- KPI CRECIMIENTO -->
+            <Border Grid.Column="0"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Padding="16"
+                CornerRadius="12">
+
+                <StackPanel>
+                    <TextBlock Text="Crecimiento mensual" Opacity="0.7"/>
+                    <TextBlock Text="{Binding Growth.GrowthText}"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="{Binding Growth.GrowthColor}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- KPI INGRESO ACTUAL (placeholder) -->
+            <Border Grid.Column="1"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Padding="16"
+                CornerRadius="12">
+
+                <StackPanel>
+                    <TextBlock Text="Ingresos mes" Opacity="0.7"/>
+                    <TextBlock Text="{Binding CurrentMonthIncomeText}"
+                           FontSize="24"
+                           FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+
+            <!-- KPI TOP EMPLEADO -->
+            <Border Grid.Column="2"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Padding="16"
+                CornerRadius="12">
+
+                <StackPanel>
+                    <TextBlock Text="Top empleado" Opacity="0.7"/>
+                    <TextBlock Text="{Binding TopEmployeeName}"
+                           FontSize="18"
+                           FontWeight="Bold"/>
+                    <TextBlock Text="{Binding TopEmployeeAmountText}"
+                           Opacity="0.7"/>
+                </StackPanel>
+            </Border>
+
+            <!-- KPI TOP CLIENTE -->            
+            <Border Grid.Column="3"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                Padding="16"
+                CornerRadius="12">
+
+                        <StackPanel>
+                            <TextBlock Text="Top cliente" Opacity="0.7"/>
+
+                            <TextBlock Text="{Binding TopClientName}"
+                           FontSize="18"
+                           FontWeight="Bold"/>
+
+                            <TextBlock Text="{Binding TopClientAmountText}"
+                           Opacity="0.7"/>
+                        </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- CONTENIDO -->
+        <ScrollViewer Grid.Row="2">
+            <StackPanel Spacing="20">
+
+                <!-- INGRESOS -->
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Padding="16"
+                    CornerRadius="12">
+
+                    <StackPanel>
+                        <TextBlock Text="Ingresos por mes"
+                               FontSize="18"
+                               FontWeight="SemiBold"/>
+
+                        <lvc:CartesianChart
+                        Series="{Binding MonthlyIncome.Series}"
+                        XAxes="{Binding MonthlyIncome.XAxes}"
+                        YAxes="{Binding MonthlyIncome.YAxes}"
+                        Height="300"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- TOP EMPLEADOS -->
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    Padding="16"
+                    CornerRadius="12">
+
+                    <StackPanel>
+                        <TextBlock Text="Top empleados"
+                               FontSize="18"
+                               FontWeight="SemiBold"/>
+
+                        <lvc:CartesianChart
+                        Series="{Binding TopEmployees.Series}"
+                        YAxes="{Binding TopEmployees.YAxes}"
+                        XAxes="{Binding TopEmployees.XAxes}"
+                        TooltipPosition="Hidden"
+                        Height="300"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+</Page>

@@ -18,6 +18,7 @@
     <None Remove="Controls\PersonFormControl.xaml" />
     <None Remove="Views\ClientsPage.xaml" />
     <None Remove="Views\CommissionsPage.xaml" />
+    <None Remove="Views\DashboardPage.xaml" />
     <None Remove="Views\ProfessionalsPage.xaml" />
     <None Remove="Views\ReportsCreatePage.xaml" />
     <None Remove="Views\ReportsListPage.xaml" />
@@ -53,6 +54,7 @@
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WinUI" Version="2.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -62,12 +64,18 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.7463" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.251106002" />
     <PackageReference Include="QuestPDF" Version="2025.12.2" />
+    <PackageReference Include="SkiaSharp.Views.WinUI" Version="3.119.2" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="9.0.15" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MusaReport.Application\MusaReport.Application.csproj" />
     <ProjectReference Include="..\MusaReport.Domain\MusaReport.Domain.csproj" />
     <ProjectReference Include="..\MusaReport.Infrastructure\MusaReport.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="Views\DashboardPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
   </ItemGroup>
   <ItemGroup>
     <Page Update="Views\ExpenseCategoryPage.xaml">

@@ -20,6 +20,7 @@
             <NavigationViewItem Content="Categorías" Tag="categories" Icon="Tag"/>
             <NavigationViewItem Content="Costos y Gastos" Tag="expenses" Icon="Calculator"/>
             <NavigationViewItem Content="PyG" Tag="financialSummary" Icon="Library"/>
+            <NavigationViewItem Content="Dashboard" Tag="dashboard" Icon="Print"/>
         </NavigationView.MenuItems>
         
         <Frame x:Name="ContentFrame"/>
