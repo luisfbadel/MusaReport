@@ -88,8 +88,8 @@
                            Opacity="0.7"
                            Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibilityConverter}}" />
                             <Button Content="+ Nuevo proveedor"
-                           Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibilityConverter}}"
-                            />
+                                Command="{Binding GoToExternalOwnersCommand}"
+                                Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibilityConverter}}" />
                         </StackPanel >
                     </Grid>
 

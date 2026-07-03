@@ -15,32 +15,32 @@
 
                 <!-- 🔹 HEADER -->
                 <TextBlock Text="Estado de Resultados"
-                   FontSize="24"
-                   FontWeight="SemiBold"/>
+                           FontSize="24"
+                           FontWeight="SemiBold"/>
 
                 <!-- 🔹 FILTROS -->
                 <Border Padding="12"
-                CornerRadius="8"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        CornerRadius="8"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
 
                     <StackPanel Orientation="Horizontal" Spacing="10">
 
                         <CalendarDatePicker
-                        Date="{Binding FromDate, Mode=TwoWay}"
-                        PlaceholderText="Desde"/>
+                            Date="{Binding FromDate, Mode=TwoWay}"
+                            PlaceholderText="Desde"/>
 
                         <CalendarDatePicker
-                        Date="{Binding ToDate, Mode=TwoWay}"
-                        PlaceholderText="Hasta"/>
+                            Date="{Binding ToDate, Mode=TwoWay}"
+                            PlaceholderText="Hasta"/>
 
                         <Button Content="Consultar"
-                        Command="{Binding LoadCommand}"
-                        Style="{StaticResource AccentButtonStyle}"/>
+                                Command="{Binding LoadCommand}"
+                                Style="{StaticResource AccentButtonStyle}"/>
 
                         <Button Content="Exportar Detalle a Excel"
-                        Command="{Binding ExportExcelCommand}"
-                        Background="#107C41"
-                        Foreground="White"/>
+                                Command="{Binding ExportExcelCommand}"
+                                Background="#107C41"
+                                Foreground="White"/>
                     </StackPanel>
                 </Border>
 
@@ -55,80 +55,88 @@
 
                     <!-- 🟢 INGRESOS -->
                     <Border Grid.Column="0"
-                    Padding="16"
-                    CornerRadius="10"
-                    Background="#E6F7EC">
+                            Padding="16"
+                            CornerRadius="10"
+                            Background="#1F7A3F">
 
                         <StackPanel>
                             <TextBlock Text="Ingresos"
-                               Opacity="0.7"/>
+                                       Foreground="#EAFBF0"
+                                       Opacity="0.9"/>
 
                             <TextBlock Text="{Binding TotalIncomeFormatted}"
-                               FontSize="20"
-                               FontWeight="SemiBold"/>
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Foreground="White"/>
                         </StackPanel>
                     </Border>
 
                     <!-- 🔴 COSTOS -->
                     <Border Grid.Column="1"
-                    Padding="16"
-                    CornerRadius="10"
-                    Background="#FFEAEA">
+                            Padding="16"
+                            CornerRadius="10"
+                            Background="#9B2C2C">
 
                         <StackPanel>
                             <TextBlock Text="Costos"
-                               Opacity="0.7"/>
+                                       Foreground="#FFF0F0"
+                                       Opacity="0.9"/>
 
                             <TextBlock Text="{Binding TotalCostFormatted}"
-                               FontSize="20"
-                               FontWeight="SemiBold"/>
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Foreground="White"/>
                         </StackPanel>
                     </Border>
 
                     <!-- 🟠 GASTOS -->
                     <Border Grid.Column="2"
-                    Padding="16"
-                    CornerRadius="10"
-                    Background="#FFF4E5">
+                            Padding="16"
+                            CornerRadius="10"
+                            Background="#A45C00">
 
                         <StackPanel>
                             <TextBlock Text="Gastos"
-                               Opacity="0.7"/>
+                                       Foreground="#FFF5E6"
+                                       Opacity="0.9"/>
 
                             <TextBlock Text="{Binding TotalExpenseFormatted}"
-                               FontSize="20"
-                               FontWeight="SemiBold"/>
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       Foreground="White"/>
                         </StackPanel>
                     </Border>
 
                     <!-- 🔵 UTILIDAD -->
                     <Border Grid.Column="3"
-                    Padding="16"
-                    CornerRadius="10"
-                    Background="#EAF2FF">
+                            Padding="16"
+                            CornerRadius="10"
+                            Background="#1F4F82">
 
                         <StackPanel>
                             <TextBlock Text="Utilidad"
-                               Opacity="0.7"/>
+                                       Foreground="#EAF2FF"
+                                       Opacity="0.9"/>
 
                             <TextBlock Text="{Binding NetProfitFormatted}"
-                               FontSize="22"
-                               FontWeight="Bold"/>
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="White"/>
                         </StackPanel>
                     </Border>
 
                 </Grid>
 
-                <!-- 🔹 RESUMEN (opcional tipo contable) -->
+                <!-- 🔹 RESUMEN FINANCIERO -->
                 <Border Padding="20"
-        CornerRadius="12"
-        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                        CornerRadius="12"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
 
                     <StackPanel Spacing="12">
 
                         <TextBlock Text="Resumen Financiero"
-                   FontSize="16"
-                   FontWeight="SemiBold"/>
+                                   FontSize="16"
+                                   FontWeight="SemiBold"/>
 
                         <!-- Ingresos -->
                         <Grid>
@@ -138,9 +146,10 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Text="Ingresos"/>
+
                             <TextBlock Text="{Binding TotalIncomeFormatted}"
-                       Grid.Column="1"
-                       FontWeight="SemiBold"/>
+                                       Grid.Column="1"
+                                       FontWeight="SemiBold"/>
                         </Grid>
 
                         <!-- Costos -->
@@ -151,8 +160,9 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Text="Costos"/>
+
                             <TextBlock Text="{Binding TotalCostFormatted}"
-                       Grid.Column="1"/>
+                                       Grid.Column="1"/>
                         </Grid>
 
                         <!-- Gastos -->
@@ -163,14 +173,15 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Text="Gastos"/>
+
                             <TextBlock Text="{Binding TotalExpenseFormatted}"
-                       Grid.Column="1"/>
+                                       Grid.Column="1"/>
                         </Grid>
 
                         <!-- Línea separadora -->
                         <Rectangle Height="1"
-                   Margin="0,6"
-                   Fill="#DDD"/>
+                                   Margin="0,6"
+                                   Fill="#DDD"/>
 
                         <!-- Utilidad FINAL -->
                         <Grid>
@@ -180,14 +191,14 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Text="UTILIDAD NETA"
-                       FontWeight="Bold"
-                       FontSize="14"/>
+                                       FontWeight="Bold"
+                                       FontSize="14"/>
 
                             <TextBlock Text="{Binding NetProfitFormatted}"
-                       Grid.Column="1"
-                       FontSize="16"
-                       FontWeight="Bold"
-                       Foreground="{Binding NetProfitColor}"/>
+                                       Grid.Column="1"
+                                       FontSize="16"
+                                       FontWeight="Bold"
+                                       Foreground="{Binding NetProfitColor}"/>
                         </Grid>
 
                     </StackPanel>

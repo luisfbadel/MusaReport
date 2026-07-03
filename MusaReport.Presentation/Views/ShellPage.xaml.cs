@@ -81,6 +81,9 @@ public sealed partial class ShellPage : Page
             case "dashboard":
                 ContentFrame.Navigate(typeof(DashboardPage));
                 break;
+            case "externalOwners":
+                ContentFrame.Navigate(typeof(ExternalOwnerPage));
+                break;
         }
     }
 }

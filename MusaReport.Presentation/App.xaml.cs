@@ -76,7 +76,7 @@ public partial class App : WinUIApplication
 
                 // Navigation
                 services.AddSingleton<NavigationService>();
-                services.AddSingleton<INavigationService, NavigationService>();
+                services.AddSingleton<INavigationService>(sp => sp.GetRequiredService<NavigationService>());
 
                 // ViewModels
                 services.AddTransient<ProfessionalsViewModel>();
@@ -95,6 +95,7 @@ public partial class App : WinUIApplication
                 services.AddTransient<TopEmployeesViewModel>();
                 services.AddTransient<GrowthViewModel>();
                 services.AddTransient<DashboardViewModel>();
+                services.AddTransient<ExternalOwnerViewModel>();
             })
             .Build();
 
