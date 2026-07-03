@@ -9,9 +9,10 @@ using MusaReport.Infrastructure.Repositories;
 using MusaReport.Infrastructure.Storage;
 using MusaReport.Presentation.Services;
 using MusaReport.Presentation.ViewModels;
+using MusaReport.Presentation.ViewModels.Dashboard;
 using QuestPDF.Infrastructure;
 using System;
-
+using System.Threading.Tasks;
 using WinUIApplication = Microsoft.UI.Xaml.Application;
 
 namespace MusaReport.Presentation;
@@ -20,6 +21,7 @@ public partial class App : WinUIApplication
 {
     public static IHost Host { get; private set; } = null!;
     public static Window MainWindow { get; private set; } = null!;
+
 
     public App()
     {
@@ -47,14 +49,30 @@ public partial class App : WinUIApplication
                 services.AddScoped<IServiceCatalogRepository, EfServiceCatalogRepository>();
                 services.AddScoped<IReportRepository, EfReportRepository>();
                 services.AddScoped<IProfessionalCommissionPolicyRepository, EfProfessionalCommissionPolicyRepository>();
+                services.AddScoped<IProductCatalogRepository, EfProductCatalogRepository>();
+                services.AddScoped<IExternalOwnerRepository, EfExternalOwnerRepository>();
+                services.AddScoped<IFinancialMovementRepository, EfFinancialMovementRepository>();
+                services.AddScoped<IFinancialMovementService, FinancialMovementService>();
+                services.AddScoped<IExpenseRepository, EfExpenseRepository>();
+                services.AddScoped<IExpenseService, ExpenseService>();
+                services.AddScoped<IExpenseCategoryRepository, EfExpenseCategoryRepository>();
+                services.AddScoped<IExpenseCategoryService, ExpenseCategoryService>();
+                services.AddScoped<IUnitOfWork, UnitOfWork>();
 
                 // Services
                 services.AddScoped<ProfessionalService>();
                 services.AddScoped<ClientService>();
                 services.AddScoped<ServiceCatalogService>();
                 services.AddScoped<ReportService>();
+                services.AddScoped<ProductCatalogService>();
                 services.AddScoped<ProfessionalCommissionService>();
                 services.AddTransient<CommissionsExportService>();
+                services.AddScoped<ExternalOwnerService>();
+                services.AddScoped<ExpenseService>();
+                services.AddScoped<FinancialMovementService>();
+                services.AddScoped<FinancialReportService>();
+                services.AddScoped<FinancialSummaryService>();
+
 
                 // Navigation
                 services.AddSingleton<NavigationService>();
@@ -67,8 +85,16 @@ public partial class App : WinUIApplication
                 services.AddTransient<ReportsCreateViewModel>();
                 services.AddTransient<ReportListViewModel>();
                 services.AddTransient<CommissionsViewModel>();
-
+                services.AddTransient<ProductCatalogViewModel>();
+                services.AddTransient<ExpenseViewModel>();
+                services.AddTransient<FinancialSummaryViewModel>();
+                services.AddTransient<ExpenseCategoryViewModel>();
                 services.AddTransient<MainWindow>();
+                services.AddTransient<FinancialAnalyticsService>();
+                services.AddTransient<MonthlyIncomeViewModel>();
+                services.AddTransient<TopEmployeesViewModel>();
+                services.AddTransient<GrowthViewModel>();
+                services.AddTransient<DashboardViewModel>();
             })
             .Build();
 
@@ -77,9 +103,19 @@ public partial class App : WinUIApplication
         db.Database.Migrate();
     }
 
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
+        await InitializeAsync();
         MainWindow = Host.Services.GetRequiredService<MainWindow>();
         MainWindow.Activate();
+    }
+
+    private async Task InitializeAsync()
+    {
+        using var scope = Host.Services.CreateScope();
+
+        var categoryRepo = scope.ServiceProvider.GetRequiredService<IExpenseCategoryRepository>();
+
+        await DataSeeder.SeedAsync(categoryRepo);
     }
 }

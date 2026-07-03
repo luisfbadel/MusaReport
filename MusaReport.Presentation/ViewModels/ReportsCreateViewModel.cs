@@ -22,21 +22,26 @@ public partial class ReportsCreateViewModel : ObservableObject
     private readonly ProfessionalService _professionals;
     private readonly ClientService _clients;
     private readonly ServiceCatalogService _services;
+    private readonly ProductCatalogService _products;
     private readonly INavigationService _nav;
 
     private List<Professional> _allPros = new();
     private List<Client> _allClients = new();
     private List<ServiceCatalog> _allServices = new();
+    private List<ProductCatalog> _allProducts = new();
 
     public ObservableCollection<Professional> ProfessionalSuggestions { get; } = new();
     public ObservableCollection<Client> ClientSuggestions { get; } = new();
     public ObservableCollection<ServiceCatalog> ServiceSuggestions { get; } = new();
-
+    public ObservableCollection<ProductCatalog> ProductSuggestions { get; } = new();
+    public ObservableCollection<ProductCatalog> Products { get; } = new();
     public ObservableCollection<ServiceCatalog> SelectedServices { get; } = new();
+    public ObservableCollection<SelectedProductItem> SelectedProducts { get; } = new();
 
     [ObservableProperty] private string professionalSearch = "";
     [ObservableProperty] private string clientSearch = "";
     [ObservableProperty] private string serviceSearch = "";
+    [ObservableProperty] private string productSearch = "";
 
     [ObservableProperty] private Professional? selectedProfessional;
     [ObservableProperty] private Client? selectedClient;
@@ -71,7 +76,9 @@ public partial class ReportsCreateViewModel : ObservableObject
     [ObservableProperty] private Option<PaymentMethod>? selectedPaymentMethodOption;
     [ObservableProperty] private Option<BookingSource>? selectedBookingSourceOption;
 
-    public decimal TotalValue => SelectedServices.Sum(x => x.Price);
+    public decimal TotalValue =>
+    SelectedServices.Sum(x => x.Price)
+    + SelectedProducts.Sum(x => x.Total);
     public int TotalMinutes => SelectedServices.Sum(x => x.DurationMinutes);
 
     public TimeSpan EndTime => StartTime.Add(TimeSpan.FromMinutes(TotalMinutes));
@@ -109,19 +116,24 @@ public partial class ReportsCreateViewModel : ObservableObject
     public bool CanSave =>
         SelectedProfessional is not null &&
         SelectedClient is not null &&
-        SelectedServices.Count > 0;
+        (
+            SelectedServices?.Any() == true ||
+            SelectedProducts?.Any() == true
+        );
 
     public ReportsCreateViewModel(
         ReportService reports,
         ProfessionalService professionals,
         ClientService clients,
         ServiceCatalogService services,
+        ProductCatalogService products,
         INavigationService nav)
     {
         _reports = reports;
         _professionals = professionals;
         _clients = clients;
         _services = services;
+        _products = products;
         _nav = nav;
 
         SelectedPaymentMethodOption = PaymentMethodOptions.First(x => x.Value == PaymentMethod.Cash);
@@ -133,6 +145,19 @@ public partial class ReportsCreateViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(TotalValue));
             OnPropertyChanged(nameof(TotalMinutes));
+            OnPropertyChanged(nameof(EndTime));
+
+            OnPropertyChanged(nameof(TotalMinutesText));
+            OnPropertyChanged(nameof(TotalValueText));
+            OnPropertyChanged(nameof(EndTimeText));
+
+            OnPropertyChanged(nameof(CanSave));
+        };
+
+        SelectedProducts.CollectionChanged += (_, __) =>
+        {
+            OnPropertyChanged(nameof(TotalValue));
+            OnPropertyChanged(nameof(TotalMinutes)); // aunque sea 0
             OnPropertyChanged(nameof(EndTime));
 
             OnPropertyChanged(nameof(TotalMinutesText));
@@ -184,10 +209,12 @@ public partial class ReportsCreateViewModel : ObservableObject
             _allPros = (await _professionals.GetAllAsync()).ToList();
             _allClients = (await _clients.GetAllAsync()).ToList();
             _allServices = (await _services.GetAllAsync()).ToList();
+            _allProducts = (await _products.GetAllAsync()).ToList();
 
             ApplyProfessionalSuggestions("");
             ApplyClientSuggestions("");
             ApplyServiceSuggestions("");
+            ApplyProductSuggestions("");
         }
         finally
         {
@@ -228,6 +255,16 @@ public partial class ReportsCreateViewModel : ObservableObject
         }
     }
 
+    public void ApplyProductSuggestions(string text)
+    {
+        ProductSuggestions.Clear();
+
+        foreach (var p in FilterBy(text, _allProducts, x => $"{x.Name}")
+            .Take(30))
+        {
+            ProductSuggestions.Add(p);
+        }
+    }
     private static IEnumerable<T> FilterBy<T>(string text, IEnumerable<T> source, Func<T, string?> selector)
     {
         var q = (text ?? "").Trim();
@@ -248,6 +285,29 @@ public partial class ReportsCreateViewModel : ObservableObject
     }
 
     [RelayCommand]
+    public void AddProduct(ProductCatalog? product)
+    {
+        if (product is null) return;
+
+        var existing = SelectedProducts.FirstOrDefault(x => x.ProductId == product.Id);
+
+        if (existing != null)
+        {
+            existing.Quantity++;
+
+            OnPropertyChanged(nameof(TotalValue));
+            OnPropertyChanged(nameof(TotalValueText));
+
+            return;
+        }
+
+        SelectedProducts.Add(new SelectedProductItem(product));
+        OnPropertyChanged(nameof(TotalValue));
+        OnPropertyChanged(nameof(TotalValueText));
+        ProductSearch = "";
+    }
+
+    [RelayCommand]
     public void RemoveService(ServiceCatalog? service)
     {
         if (service is null) return;
@@ -255,6 +315,24 @@ public partial class ReportsCreateViewModel : ObservableObject
         var existing = SelectedServices.FirstOrDefault(x => x.Id == service.Id);
         if (existing is not null)
             SelectedServices.Remove(existing);
+    }
+
+    [RelayCommand]
+    public void RemoveProduct(SelectedProductItem? item)
+    {
+        if (item is null) return;
+
+        if (item.Quantity > 1)
+        {
+            item.Quantity--;
+        }
+        else
+        {
+            SelectedProducts.Remove(item);
+        }
+
+        OnPropertyChanged(nameof(TotalValue));
+        OnPropertyChanged(nameof(TotalValueText));
     }
 
     [RelayCommand]
@@ -269,13 +347,37 @@ public partial class ReportsCreateViewModel : ObservableObject
         SelectedDate = DateTimeOffset.Now;
     }
 
+    [RelayCommand]
+    public void IncreaseProductQuantity(SelectedProductItem? item)
+    {
+        if (item is null) return;
+
+        item.Quantity++;
+
+        OnPropertyChanged(nameof(TotalValue));
+        OnPropertyChanged(nameof(TotalValueText));
+    }
+
+    [RelayCommand]
+    public void DecreaseProductQuantity(SelectedProductItem? item)
+    {
+        if (item is null) return;
+
+        if (item.Quantity > 1)
+            item.Quantity--;
+        else
+            SelectedProducts.Remove(item);
+
+        OnPropertyChanged(nameof(TotalValue));
+        OnPropertyChanged(nameof(TotalValueText));
+    }
     public async Task SaveConfirmedAsync()
     {
         ErrorMessage = null;
 
         if (!CanSave)
         {
-            ErrorMessage = "Completa profesional, cliente y al menos un servicio.";
+            ErrorMessage = "Completa profesional, cliente y al menos un producto o servicio.";
             return;
         }
 
@@ -287,6 +389,11 @@ public partial class ReportsCreateViewModel : ObservableObject
             ProfessionalId = SelectedProfessional!.Id,
             ClientId = SelectedClient!.Id,
             ServiceCatalogIds = SelectedServices.Select(x => x.Id).ToList(),
+            Products = SelectedProducts.Select(p => new CreateProductRequest
+            {
+                ProductId = p.ProductId,
+                Quantity = p.Quantity
+            }).ToList(),
             ServiceDate = date,
             StartTime = start,
             PaymentMethod = SelectedPaymentMethod,
@@ -315,6 +422,7 @@ public partial class ReportsCreateViewModel : ObservableObject
         SelectedClient = null;
 
         SelectedServices.Clear();
+        SelectedProducts.Clear();
 
         ProfessionalSearch = "";
         ClientSearch = "";

@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DocumentFormat.OpenXml.Office2016.Drawing.ChartDrawing;
 using Microsoft.UI.Xaml;
 using MusaReport.Application.Services;
 using MusaReport.Domain.Entities;
@@ -18,6 +19,7 @@ using System.Threading.Tasks;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 
+
 namespace MusaReport.Presentation.ViewModels;
 
 public partial class ReportListViewModel : ObservableObject
@@ -30,6 +32,7 @@ public partial class ReportListViewModel : ObservableObject
     private readonly Dictionary<Guid, string> _clientNames = new();
 
     private List<ReportEntry> _loaded = new();
+    private CancellationTokenSource? _cts;
 
     [ObservableProperty] private string? errorMessage;
 
@@ -70,15 +73,26 @@ public partial class ReportListViewModel : ObservableObject
     [RelayCommand]
     public async Task LoadAsync()
     {
-        if (_isLoading) return;
-        _isLoading = true;
+        if (!await _loadLock.WaitAsync(0))
+            return; // ← evita ejecuciones paralelas
 
         try
         {
             ErrorMessage = null;
+
             await LoadNameDictionariesAsync();
             await LoadProfessionalFilterOptionsAsync();
-            await LoadRowsAsync();
+
+            var from = DateOnly.FromDateTime(FromDate.DateTime.Date);
+            var to = DateOnly.FromDateTime(ToDate.DateTime.Date);
+
+            var data = await _reports.GetByDateRangeAsync(from, to);
+
+            _loaded = data.ToList();
+
+            ResultsTitle = $"Registros: {from:yyyy-MM-dd} → {to:yyyy-MM-dd}";
+
+            ApplyFiltersToRowsAndTotals();
         }
         catch (Exception ex)
         {
@@ -86,7 +100,7 @@ public partial class ReportListViewModel : ObservableObject
         }
         finally
         {
-            _isLoading = false;
+            _loadLock.Release();
         }
     }
 
@@ -95,6 +109,8 @@ public partial class ReportListViewModel : ObservableObject
     {
         await LoadAsync();
     }
+
+    private readonly SemaphoreSlim _loadLock = new(1, 1);
 
     [RelayCommand]
     private async Task ExportExcelAsync()
@@ -202,8 +218,7 @@ public partial class ReportListViewModel : ObservableObject
         {
             _applyingPreset = false;
         }
-
-        _ = LoadAsync();
+        _ = RefreshAsync();
     }
 
     partial void OnFromDateChanged(DateTimeOffset value)
@@ -212,7 +227,6 @@ public partial class ReportListViewModel : ObservableObject
 
         SelectedFilterOption = FilterOptions.FirstOrDefault(x => x.Value == ReportRangePreset.Custom);
         UpdateRangeText();
-        _ = LoadAsync();
     }
 
     partial void OnToDateChanged(DateTimeOffset value)
@@ -221,7 +235,6 @@ public partial class ReportListViewModel : ObservableObject
 
         SelectedFilterOption = FilterOptions.FirstOrDefault(x => x.Value == ReportRangePreset.Custom);
         UpdateRangeText();
-        _ = LoadAsync();
     }
 
     private void BuildFilterOptions()
@@ -301,18 +314,6 @@ public partial class ReportListViewModel : ObservableObject
         return Task.CompletedTask;
     }
 
-    private async Task LoadRowsAsync()
-    {
-        var from = DateOnly.FromDateTime(FromDate.DateTime.Date);
-        var to = DateOnly.FromDateTime(ToDate.DateTime.Date);
-
-        _loaded = (await _reports.GetByDateRangeAsync(from, to)).ToList();
-
-        ResultsTitle = $"Registros: {from:yyyy-MM-dd} \u2192 {to:yyyy-MM-dd}";
-
-        ApplyFiltersToRowsAndTotals();
-    }
-
     private void ApplyFiltersToRowsAndTotals()
     {
         var from = DateOnly.FromDateTime(FromDate.DateTime.Date);
@@ -324,31 +325,45 @@ public partial class ReportListViewModel : ObservableObject
             x.ServiceDate <= to &&
             (proId is null || x.ProfessionalId == proId.Value)).ToList();
 
-        Rows.Clear();
-
         var culture = CultureInfo.GetCultureInfo("es-CO");
 
-        foreach (var entry in filtered.OrderByDescending(x => x.ServiceDate).ThenBy(x => x.StartTime))
+        var newRows = new List<ReportListRow>();
+
+        foreach (var entry in filtered
+            .OrderByDescending(x => x.ServiceDate)
+            .ThenBy(x => x.StartTime))
         {
             var proName = _proNames.TryGetValue(entry.ProfessionalId, out var pn) ? pn : "—";
             var clientName = _clientNames.TryGetValue(entry.ClientId, out var cn) ? cn : "—";
 
-            var servicesText = entry.Services is null || entry.Services.Count == 0
-                ? ""
-                : string.Join(", ", entry.Services
-                    .Select(s => s.ServiceNameSnapshot)
-                    .Where(x => !string.IsNullOrWhiteSpace(x))
-                    .Distinct());
+            var services = entry.Services ?? Enumerable.Empty<ReportEntryServiceCatalog>();
+            var products = entry.Products ?? Enumerable.Empty<ReportEntryProductCatalog>();
+
+            var servicesText = services.Any()
+                ? string.Join(", ", services.Select(s => s.ServiceNameSnapshot))
+                : "";
+
+            var productsText = products.Any()
+                ? string.Join(", ", products.Select(p => $"{p.ProductNameSnapshot} x{p.Quantity}"))
+                : "";
+
+            var saleText = string.Join(", ",
+                new[] { servicesText, productsText }
+                .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+            if (string.IsNullOrWhiteSpace(saleText))
+                saleText = "Sin servicios";
 
             var duration = TimeSpan.FromMinutes(entry.TotalDurationMinutes);
 
-            Rows.Add(new ReportListRow
+            newRows.Add(new ReportListRow
             {
                 Date = entry.ServiceDate.ToDateTime(TimeOnly.MinValue),
-                DateText = entry.ServiceDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                DateText = entry.ServiceDate.ToString("yyyy-MM-dd"),
                 Professional = proName,
                 Client = clientName,
-                Services = servicesText,
+                Services = saleText,
+                //Products = productsText,
                 StartTime = entry.StartTime.ToString("h:mm tt", culture),
                 EndTime = entry.EndTime.ToString("h:mm tt", culture),
                 Duration = FormatDuration(duration),
@@ -362,7 +377,17 @@ public partial class ReportListViewModel : ObservableObject
             });
         }
 
-        RebuildTotalsFromEntries(filtered);
+        App.MainWindow.DispatcherQueue.TryEnqueue(() =>
+        {
+            Rows.Clear();
+
+            foreach (var row in newRows)
+            {
+                Rows.Add(row);
+            }
+
+            RebuildTotalsFromEntries(filtered);
+        });
     }
 
     private void RebuildTotalsFromEntries(IReadOnlyList<ReportEntry> entries)

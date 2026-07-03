@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="MusaReport.Presentation.Views.FinancialSummaryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MusaReport.Presentation.Views"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:mui="using:Microsoft.UI.Xaml.Controls"
+    mc:Ignorable="d">
+
+    <Grid>
+        <ScrollViewer>
+            <StackPanel Spacing="20" Padding="20">
+
+                <!-- 🔹 HEADER -->
+                <TextBlock Text="Estado de Resultados"
+                   FontSize="24"
+                   FontWeight="SemiBold"/>
+
+                <!-- 🔹 FILTROS -->
+                <Border Padding="12"
+                CornerRadius="8"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+
+                        <CalendarDatePicker
+                        Date="{Binding FromDate, Mode=TwoWay}"
+                        PlaceholderText="Desde"/>
+
+                        <CalendarDatePicker
+                        Date="{Binding ToDate, Mode=TwoWay}"
+                        PlaceholderText="Hasta"/>
+
+                        <Button Content="Consultar"
+                        Command="{Binding LoadCommand}"
+                        Style="{StaticResource AccentButtonStyle}"/>
+
+                        <Button Content="Exportar Detalle a Excel"
+                        Command="{Binding ExportExcelCommand}"
+                        Background="#107C41"
+                        Foreground="White"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 🔹 KPIs -->
+                <Grid ColumnSpacing="12" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 🟢 INGRESOS -->
+                    <Border Grid.Column="0"
+                    Padding="16"
+                    CornerRadius="10"
+                    Background="#E6F7EC">
+
+                        <StackPanel>
+                            <TextBlock Text="Ingresos"
+                               Opacity="0.7"/>
+
+                            <TextBlock Text="{Binding TotalIncomeFormatted}"
+                               FontSize="20"
+                               FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 🔴 COSTOS -->
+                    <Border Grid.Column="1"
+                    Padding="16"
+                    CornerRadius="10"
+                    Background="#FFEAEA">
+
+                        <StackPanel>
+                            <TextBlock Text="Costos"
+                               Opacity="0.7"/>
+
+                            <TextBlock Text="{Binding TotalCostFormatted}"
+                               FontSize="20"
+                               FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 🟠 GASTOS -->
+                    <Border Grid.Column="2"
+                    Padding="16"
+                    CornerRadius="10"
+                    Background="#FFF4E5">
+
+                        <StackPanel>
+                            <TextBlock Text="Gastos"
+                               Opacity="0.7"/>
+
+                            <TextBlock Text="{Binding TotalExpenseFormatted}"
+                               FontSize="20"
+                               FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 🔵 UTILIDAD -->
+                    <Border Grid.Column="3"
+                    Padding="16"
+                    CornerRadius="10"
+                    Background="#EAF2FF">
+
+                        <StackPanel>
+                            <TextBlock Text="Utilidad"
+                               Opacity="0.7"/>
+
+                            <TextBlock Text="{Binding NetProfitFormatted}"
+                               FontSize="22"
+                               FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+
+                </Grid>
+
+                <!-- 🔹 RESUMEN (opcional tipo contable) -->
+                <Border Padding="20"
+        CornerRadius="12"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+
+                    <StackPanel Spacing="12">
+
+                        <TextBlock Text="Resumen Financiero"
+                   FontSize="16"
+                   FontWeight="SemiBold"/>
+
+                        <!-- Ingresos -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="Ingresos"/>
+                            <TextBlock Text="{Binding TotalIncomeFormatted}"
+                       Grid.Column="1"
+                       FontWeight="SemiBold"/>
+                        </Grid>
+
+                        <!-- Costos -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="Costos"/>
+                            <TextBlock Text="{Binding TotalCostFormatted}"
+                       Grid.Column="1"/>
+                        </Grid>
+
+                        <!-- Gastos -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="Gastos"/>
+                            <TextBlock Text="{Binding TotalExpenseFormatted}"
+                       Grid.Column="1"/>
+                        </Grid>
+
+                        <!-- Línea separadora -->
+                        <Rectangle Height="1"
+                   Margin="0,6"
+                   Fill="#DDD"/>
+
+                        <!-- Utilidad FINAL -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="UTILIDAD NETA"
+                       FontWeight="Bold"
+                       FontSize="14"/>
+
+                            <TextBlock Text="{Binding NetProfitFormatted}"
+                       Grid.Column="1"
+                       FontSize="16"
+                       FontWeight="Bold"
+                       Foreground="{Binding NetProfitColor}"/>
+                        </Grid>
+
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

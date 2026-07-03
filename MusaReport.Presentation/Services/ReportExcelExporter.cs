@@ -1,6 +1,7 @@
 ﻿using ClosedXML.Excel;
 using MusaReport.Presentation.Models;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MusaReport.Presentation.Services;
 
@@ -81,6 +82,58 @@ public static class ReportExcelExporter
         }
 
         wt.Columns().AdjustToContents();
+
+        wb.SaveAs(filePath);
+    }
+
+    public static void ExportFinancialMovements(
+    string filePath,
+    IReadOnlyList<FinancialMovementExportRow> rows,
+    string title,
+    string rangeText)
+    {
+        using var wb = new XLWorkbook();
+
+        var ws = wb.Worksheets.Add("PyG Detallado");
+
+        ws.Cell(1, 1).Value = "MusaReport - Estado de Resultados";
+        ws.Cell(2, 1).Value = $"Rango: {rangeText}";//title;
+        //ws.Cell(3, 1).Value = $"Rango: {rangeText}";
+
+        ws.Range(1, 1, 1, 7).Merge().Style.Font.SetBold().Font.SetFontSize(16);
+        ws.Range(2, 1, 3, 7).Merge();
+
+        var headerRow = 5;
+
+        ws.Cell(headerRow, 1).Value = "Fecha";
+        ws.Cell(headerRow, 2).Value = "Tipo";
+        ws.Cell(headerRow, 3).Value = "Categoría";
+        ws.Cell(headerRow, 4).Value = "Origen";
+        ws.Cell(headerRow, 5).Value = "Valor";
+        ws.Cell(headerRow, 6).Value = "Observación";
+        ws.Cell(headerRow, 7).Value = "Detalle";
+
+        ws.Range(headerRow, 1, headerRow, 7)
+            .Style.Font.SetBold()
+            .Fill.SetBackgroundColor(XLColor.LightGray);
+
+        var r = headerRow + 1;
+
+        foreach (var row in rows)
+        {
+            ws.Cell(r, 1).Value = row.Date;
+            ws.Cell(r, 2).Value = row.Type;
+            ws.Cell(r, 3).Value = row.Category;
+            ws.Cell(r, 4).Value = row.Origin;
+            ws.Cell(r, 5).Value = row.Value;
+            ws.Cell(r, 6).Value = row.Observation;
+            ws.Cell(r, 7).Value = row.Detail;
+
+            r++;
+        }
+
+        ws.Columns().AdjustToContents();
+        ws.SheetView.FreezeRows(headerRow);
 
         wb.SaveAs(filePath);
     }

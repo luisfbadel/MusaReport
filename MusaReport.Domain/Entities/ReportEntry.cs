@@ -15,6 +15,6 @@ public sealed class ReportEntry
     public PaymentMethod PaymentMethod { get; set; }
     public BookingSource BookingSource { get; set; }
     public DateTime CreatedAt { get; set; }
-
     public List<ReportEntryServiceCatalog> Services { get; set; } = new();
+    public ICollection<ReportEntryProductCatalog> Products { get; set; } = new List<ReportEntryProductCatalog>();
 }

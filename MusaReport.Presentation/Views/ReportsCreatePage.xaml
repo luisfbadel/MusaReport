@@ -37,20 +37,19 @@
                       MaxWidth="1400">
 
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <!-- Top dropdowns -->
-                        <RowDefinition Height="Auto"/>
-                        <!-- Selected services -->
-                        <RowDefinition Height="Auto"/>
-                        <!-- Bottom left block -->
+                        <RowDefinition Height="Auto"/>                        <!-- Top -->
+                        <RowDefinition Height="Auto"/>                        <!-- Servicios seleccionados -->
+                        <RowDefinition Height="Auto"/>                        <!-- Productos seleccionados -->
+                        <RowDefinition Height="Auto"/>                        <!-- Totales -->
                     </Grid.RowDefinitions>
 
                     <!-- ===== TOP (ocupa todo el ancho) ===== -->
                     <Grid Grid.Row="0" RowSpacing="14" HorizontalAlignment="Stretch">
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>                            <!-- Profesional -->
+                            <RowDefinition Height="Auto"/>                            <!-- Cliente -->
+                            <RowDefinition Height="Auto"/>                            <!-- Servicios -->
+                            <RowDefinition Height="Auto"/>                            <!-- Productos ✅ -->
                         </Grid.RowDefinitions>
 
                         <!-- Profesional -->
@@ -76,7 +75,15 @@
 
                                 <Button.Flyout>
                                     <Flyout x:Name="ProFlyout" Placement="Bottom" Opening="ProFlyout_Opening">
-                                        <Grid Width="520" RowSpacing="10">
+                                        <Flyout.FlyoutPresenterStyle>
+                                            <Style TargetType="FlyoutPresenter">
+                                                <Setter Property="MinWidth"
+                                                    Value="{Binding ActualWidth, ElementName=ProDrop}"/>
+                                                <Setter Property="MaxWidth"
+                                                    Value="{Binding ActualWidth, ElementName=ProDrop}"/>
+                                            </Style>
+                                        </Flyout.FlyoutPresenterStyle>
+                                        <Grid RowSpacing="10" MinWidth="{Binding ActualWidth, ElementName=ProDrop}" HorizontalAlignment="Stretch">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto"/>
                                                 <RowDefinition Height="*"/>
@@ -140,7 +147,15 @@
 
                                     <Button.Flyout>
                                         <Flyout x:Name="ClientFlyout" Placement="Bottom" Opening="ClientFlyout_Opening">
-                                            <Grid Width="520" RowSpacing="10">
+                                            <Flyout.FlyoutPresenterStyle>
+                                                <Style TargetType="FlyoutPresenter">
+                                                    <Setter Property="MinWidth"
+                                                    Value="{Binding ActualWidth, ElementName=ClientDrop}"/>
+                                                    <Setter Property="MaxWidth"
+                                                    Value="{Binding ActualWidth, ElementName=ClientDrop}"/>
+                                                </Style>
+                                            </Flyout.FlyoutPresenterStyle>
+                                            <Grid RowSpacing="10" MinWidth="{Binding ActualWidth, ElementName=ClientDrop}" HorizontalAlignment="Stretch">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto"/>
                                                     <RowDefinition Height="*"/>
@@ -201,7 +216,15 @@
 
                                 <Button.Flyout>
                                     <Flyout x:Name="ServiceFlyout" Placement="Bottom" Opening="ServiceFlyout_Opening">
-                                        <Grid Width="520" RowSpacing="10">
+                                        <Flyout.FlyoutPresenterStyle>
+                                            <Style TargetType="FlyoutPresenter">
+                                                <Setter Property="MinWidth"
+                                                    Value="{Binding ActualWidth, ElementName=ServiceDrop}"/>
+                                                <Setter Property="MaxWidth"
+                                                    Value="{Binding ActualWidth, ElementName=ServiceDrop}"/>
+                                            </Style>
+                                        </Flyout.FlyoutPresenterStyle>
+                                        <Grid RowSpacing="10" MinWidth="{Binding ActualWidth, ElementName=ServiceDrop}" HorizontalAlignment="Stretch">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto"/>
                                                 <RowDefinition Height="*"/>
@@ -232,6 +255,73 @@
                                         </Grid>
                                     </Flyout>
                                 </Button.Flyout>
+                            </Button>
+                        </StackPanel>
+                        <!-- PRODUCTOS -->
+                        <StackPanel Grid.Row="3" Spacing="6" HorizontalAlignment="Stretch">
+
+                            <TextBlock Text="Productos" Opacity="0.75"/>
+
+                            <Button x:Name="ProductDrop"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            Click="ProductDrop_Click">
+
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="Seleccionar productos..." Opacity="0.95"/>
+                                    <FontIcon Grid.Column="1" Glyph=""/>
+                                </Grid>
+
+                                <Button.Flyout>
+                                    <Flyout x:Name="ProductFlyout" Placement="Bottom" Opening="ProductFlyout_Opening">
+
+                                        <Flyout.FlyoutPresenterStyle>
+                                            <Style TargetType="FlyoutPresenter">
+                                                <Setter Property="MinWidth"
+                                                    Value="{Binding ActualWidth, ElementName=ProductDrop}"/>
+                                                <Setter Property="MaxWidth"
+                                                    Value="{Binding ActualWidth, ElementName=ProductDrop}"/>
+                                            </Style>
+                                        </Flyout.FlyoutPresenterStyle>
+
+                                        <Grid RowSpacing="10" MinWidth="{Binding ActualWidth, ElementName=ProductDrop}" HorizontalAlignment="Stretch">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+
+                                            <TextBox x:Name="ProductSearchBox"
+                                             Grid.Row="0"
+                                             PlaceholderText="Buscar producto..."
+                                             Text="{Binding ProductSearch, Mode=TwoWay}"
+                                             TextChanged="ProductSearchBox_TextChanged"/>
+
+                                            <ListView Grid.Row="1"
+                                                      ItemsSource="{Binding ProductSuggestions}"
+                                                      IsItemClickEnabled="True"
+                                                      ItemClick="ProductList_ItemClick"
+                                                      MaxHeight="260"
+                                                      ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                                <ListView.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Spacing="2" Padding="6">
+                                                            <TextBlock Text="{Binding Name}" FontSize="14"/>
+                                                            <TextBlock Opacity="0.75" FontSize="12"
+                                                                       Text="{Binding Description}"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ListView.ItemTemplate>
+                                            </ListView>
+                                        </Grid>
+
+                                    </Flyout>
+                                </Button.Flyout>
+
                             </Button>
                         </StackPanel>
                     </Grid>
@@ -270,8 +360,64 @@
                         </ListView>
                     </StackPanel>
 
+                    <!-- PRODUCTOS SELECCIONADOS -->
+                    <StackPanel Grid.Row="2" Spacing="6" Margin="0,14,0,0">
+
+                        <TextBlock Text="Productos seleccionados" Opacity="0.75"/>
+
+                        <ListView ItemsSource="{Binding SelectedProducts}"
+                          MaxHeight="220"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnSpacing="10" Padding="6">
+
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{Binding Name}" FontSize="14"/>
+
+                                            <TextBlock Opacity="0.75" FontSize="12">
+                                            <Run Text="Total: $ "/>
+                                            <Run Text="{Binding Total}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                VerticalAlignment="Center">
+
+                                            <Button Content="-"
+                                Width="32"
+                                Command="{Binding DataContext.DecreaseProductQuantityCommand, ElementName=RootPage}"
+                                CommandParameter="{Binding}"/>
+
+                                            <TextBlock Text="{Binding Quantity}"
+                                   Width="24"
+                                   TextAlignment="Center"/>
+
+                                            <Button Content="+"
+                                Width="32"
+                                Command="{Binding DataContext.IncreaseProductQuantityCommand, ElementName=RootPage}"
+                                CommandParameter="{Binding}"/>
+
+                                        </StackPanel>
+
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+
+                        </ListView>
+
+                    </StackPanel>
+                    
                     <!-- ===== BLOQUE DE ABAJO (alineado a la izquierda y angosto) ===== -->
-                    <Grid Grid.Row="2"
+                    <Grid Grid.Row="3"
                           Margin="0,14,0,0"
                           HorizontalAlignment="Left"
                           MaxWidth="620"

@@ -186,84 +186,91 @@
                                Text="{Binding ResultsTitle}"
                                FontWeight="SemiBold"/>
 
-                    <ScrollViewer Grid.Row="1"
-                                  HorizontalScrollBarVisibility="Auto"
-                                  VerticalScrollBarVisibility="Disabled"
-                                  HorizontalScrollMode="Enabled"
-                                  VerticalScrollMode="Disabled"
-                                  ZoomMode="Disabled">
+        <ListView Grid.Row="1"
+          ItemsSource="{Binding Rows}"
+          SelectionMode="None"
+          Margin="0,8,0,0">
 
-                        <Grid MinWidth="1700" RowSpacing="10">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12"
+                Margin="0,0,0,10"
+                CornerRadius="10"
+                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1">
 
-                            <Grid Grid.Row="0" ColumnSpacing="14" Padding="6,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="90"/>
-                                    <ColumnDefinition Width="90"/>
-                                    <ColumnDefinition Width="220"/>
-                                    <ColumnDefinition Width="220"/>
-                                    <ColumnDefinition Width="360"/>
-                                    <ColumnDefinition Width="120"/>
-                                    <ColumnDefinition Width="140"/>
-                                    <ColumnDefinition Width="160"/>
-                                    <ColumnDefinition Width="160"/>
-                                </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="8">
 
-                                <TextBlock Grid.Column="0" Text="Fecha" Opacity="0.75"/>
-                                <TextBlock Grid.Column="1" Text="Inicio" Opacity="0.75"/>
-                                <TextBlock Grid.Column="2" Text="Fin" Opacity="0.75"/>
-                                <TextBlock Grid.Column="3" Text="Profesional" Opacity="0.75"/>
-                                <TextBlock Grid.Column="4" Text="Cliente" Opacity="0.75"/>
-                                <TextBlock Grid.Column="5" Text="Servicios" Opacity="0.75"/>
-                                <TextBlock Grid.Column="6" Text="Duración" Opacity="0.75"/>
-                                <TextBlock Grid.Column="7" Text="Total" Opacity="0.75"/>
-                                <TextBlock Grid.Column="8" Text="Pago" Opacity="0.75"/>
-                                <TextBlock Grid.Column="9" Text="Reserva" Opacity="0.75"/>
-                            </Grid>
-
-                            <ListView Grid.Row="1"
-                                      ItemsSource="{Binding Rows}"
-                                      HorizontalAlignment="Left"
-                                      HorizontalContentAlignment="Left"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                      ScrollViewer.VerticalScrollBarVisibility="Auto">
-
-                                <ListView.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid ColumnSpacing="14" Padding="6">
+                                        <!-- HEADER -->
+                                        <Grid ColumnSpacing="12">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="140"/>
-                                                <ColumnDefinition Width="90"/>
-                                                <ColumnDefinition Width="90"/>
-                                                <ColumnDefinition Width="220"/>
-                                                <ColumnDefinition Width="220"/>
-                                                <ColumnDefinition Width="360"/>
+                                                <ColumnDefinition Width="200"/>
+                                                <ColumnDefinition Width="200"/>
                                                 <ColumnDefinition Width="120"/>
-                                                <ColumnDefinition Width="140"/>
-                                                <ColumnDefinition Width="160"/>
-                                                <ColumnDefinition Width="160"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <TextBlock Grid.Column="0" Text="{Binding DateText}"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding StartTime}"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding EndTime}"/>
-                                            <TextBlock Grid.Column="3" Text="{Binding Professional}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Grid.Column="4" Text="{Binding Client}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Grid.Column="5" Text="{Binding Services}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Grid.Column="6" Text="{Binding Duration}"/>
-                                            <TextBlock Grid.Column="7" Text="{Binding TotalValue}"/>
-                                            <TextBlock Grid.Column="8" Text="{Binding PaymentMethod}"/>
-                                            <TextBlock Grid.Column="9" Text="{Binding BookingSource}"/>
+                                            <TextBlock Grid.Column="0"
+                               Text="{Binding DateText}"
+                               FontWeight="SemiBold"/>
+
+                                            <TextBlock Grid.Column="1"
+                               Text="{Binding Professional}"/>
+
+                                            <TextBlock Grid.Column="2"
+                               Text="{Binding Client}"/>
+
+                                            <TextBlock Grid.Column="3"
+                               Text="{Binding TotalValue}"
+                               HorizontalAlignment="Right"
+                               FontWeight="SemiBold"/>
                                         </Grid>
-                                    </DataTemplate>
-                                </ListView.ItemTemplate>
-                            </ListView>
-                        </Grid>
-                    </ScrollViewer>
+
+                                        <!-- HORAS -->
+                                        <TextBlock FontSize="12" Opacity="0.7">
+                    <Run Text="{Binding StartTime}"/>
+                    <Run Text=" - "/>
+                    <Run Text="{Binding EndTime}"/>
+                                        </TextBlock>
+
+                                        <!-- SERVICIOS -->
+                                        <StackPanel>
+                                            <TextBlock Text="Servicios"
+                               FontSize="12"
+                               Opacity="0.7"/>
+
+                                            <TextBlock Text="{Binding Services}"
+                               FontSize="13"
+                               TextWrapping="Wrap"/>
+
+                                            <TextBlock Text="Sin servicios"
+                               FontSize="12"
+                               Opacity="0.5"
+                               Visibility="{Binding Services, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
+                                        </StackPanel>
+
+                                        <!-- PRODUCTOS -->
+                                        <StackPanel>
+                                            <TextBlock Text="Productos"
+                               FontSize="12"
+                               Opacity="0.7"/>
+
+                                            <TextBlock Text="{Binding Products}"
+                               FontSize="13"
+                               TextWrapping="Wrap"/>
+
+                                            <TextBlock Text="Sin productos"
+                               FontSize="12"
+                               Opacity="0.5"
+                               Visibility="{Binding Products, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
+                                        </StackPanel>
+
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
 
                     <TextBlock Grid.Row="2"
                                Text="{Binding ErrorMessage}"

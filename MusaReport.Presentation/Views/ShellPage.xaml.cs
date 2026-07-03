@@ -61,6 +61,26 @@ public sealed partial class ShellPage : Page
             case "services":
                 ContentFrame.Navigate(typeof(ServicesPage));
                 break;
+
+            case "products":
+                ContentFrame.Navigate(typeof(ProductsPage));
+                break;
+
+            case "categories":
+                ContentFrame.Navigate(typeof(ExpenseCategoryPage));
+                break;
+
+            case "expenses":
+                ContentFrame.Navigate(typeof(ExpensesPage));
+                break;
+
+            case "financialSummary":
+                ContentFrame.Navigate(typeof(FinancialSummaryPage));
+                break;
+
+            case "dashboard":
+                ContentFrame.Navigate(typeof(DashboardPage));
+                break;
         }
     }
 }

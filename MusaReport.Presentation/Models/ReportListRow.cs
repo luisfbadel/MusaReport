@@ -1,5 +1,8 @@
-﻿using MusaReport.Domain.Enums;
+﻿using MusaReport.Domain.Entities;
+using MusaReport.Domain.Enums;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace MusaReport.Presentation.Models;
 
@@ -10,9 +13,8 @@ public sealed class ReportListRow
 
     public string Professional { get; set; } = "";
     public string Client { get; set; } = "";
-
     public string Services { get; set; } = "";
-
+    public string Products { get; set; } = "";
     public string StartTime { get; set; } = "";
     public string EndTime { get; set; } = "";
 

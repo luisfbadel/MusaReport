@@ -1,0 +1,210 @@
+<Page
+    x:Class="MusaReport.Presentation.Views.ProductsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:mui="using:Microsoft.UI.Xaml.Controls"
+    mc:Ignorable="d">
+
+    <Grid Padding="16" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Productos"
+                   FontSize="24"
+                   FontWeight="SemiBold"/>
+
+        <Grid Grid.Row="1" Margin="0,12,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <mui:Expander Grid.Row="0"
+                          Header="Formulario"
+                          IsExpanded="True"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch"
+                          Margin="0,0,0,12">
+
+                <Grid Padding="8" RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" RowSpacing="10" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBox Grid.Row="0" Grid.Column="0"
+                                 PlaceholderText="Nombre del producto *"
+                                 Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 IsReadOnly="{Binding IsFormReadOnly}"/>
+
+                        <TextBox Grid.Row="0" Grid.Column="1"
+                                 PlaceholderText="(Opcional)"
+                                 IsEnabled="False"
+                                 Opacity="0"/>
+
+                        <TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                 PlaceholderText="Descripción (opcional)"
+                                 Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 IsReadOnly="{Binding IsFormReadOnly}"/>
+
+                        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Spacing="4">
+                            <TextBlock Text="Precio (COP) *" Opacity="0.75"/>
+                            <TextBox PlaceholderText="Ej: 10000"
+                                     Text="{Binding PriceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsReadOnly="{Binding IsFormReadOnly}"/>
+                        </StackPanel >
+                        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="4">
+                            <ComboBox Header="Propietario"
+                          ItemsSource="{Binding OwnerTypeOptions}"
+                          DisplayMemberPath="Display"
+                          SelectedItem="{Binding SelectedOwnerTypeOption, Mode=TwoWay}" />
+                            <ComboBox Header="Proveedor"
+                          ItemsSource="{Binding ExternalOwners}"
+                          DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedExternalOwner, Mode=TwoWay}"
+                          Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <TextBlock Text="{Binding CommissionText}"
+                           Margin="0,4,0,0"
+                           Opacity="0.7"
+                           Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <Button Content="+ Nuevo proveedor"
+                           Visibility="{Binding IsExternal, Converter={StaticResource BoolToVisibilityConverter}}"
+                            />
+                        </StackPanel >
+                    </Grid>
+
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding ErrorMessage}"
+                               Foreground="Tomato"
+                               TextWrapping="Wrap"/>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+
+                        <Button Content="Agregar"
+                                Command="{Binding AddCommand}"
+                                IsEnabled="{Binding CanAdd}"
+                                MinWidth="140"
+                                Visibility="{Binding ShowAddButtonVisibility}"/>
+
+                        <Button Content="Guardar"
+                                Command="{Binding SaveCommand}"
+                                IsEnabled="{Binding CanSave}"
+                                MinWidth="140"
+                                Visibility="{Binding ShowSaveButtonVisibility}"/>
+
+                        <Button Content="Cancelar"
+                                Command="{Binding CancelEditCommand}"
+                                MinWidth="140"
+                                Visibility="{Binding ShowCancelEditButtonVisibility}"/>
+
+                        <Button Content="Salir"
+                                Command="{Binding ExitDetailsCommand}"
+                                MinWidth="140"
+                                Visibility="{Binding ShowExitButtonVisibility}"/>
+                    </StackPanel>
+                </Grid>
+            </mui:Expander>
+
+            <mui:Expander Grid.Row="1"
+                          Header="Buscar y listado"
+                          IsExpanded="True"
+                          HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch">
+
+                <Grid Padding="8" RowSpacing="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox PlaceholderText="Buscar producto..."
+                                 Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <Button Grid.Column="1"
+                                Content="Recargar"
+                                Command="{Binding LoadCommand}"/>
+                    </Grid>
+
+                    <ListView Grid.Row="1"
+                        x:Name="ProductsList"
+                        ItemsSource="{Binding Products}"
+                        SelectedItem="{Binding Selected, Mode=TwoWay}"
+                        IsItemClickEnabled="True"
+                        ItemClick="ProductsList_ItemClick"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnSpacing="12" Padding="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Name}" FontSize="16"/>
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="12"
+                                                    Opacity="0.75">
+
+                                            <TextBlock Text="{Binding Description}" FontSize="12"/>
+                                            <TextBlock Text="{Binding Price}" FontSize="12"/>
+                                            <TextBlock Text="COP" FontSize="12"/>
+
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="6"
+                                                VerticalAlignment="Center">
+
+                                        <Button Content="✏"
+                                                Command="{Binding DataContext.StartEditCommand, ElementName=ProductsList}"
+                                                CommandParameter="{Binding}"/>
+
+                                        <Button Content="🗑"
+                                                Click="DeleteButton_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+
+                    </ListView>
+                </Grid>
+            </mui:Expander>
+
+        </Grid>
+    </Grid>
+
+</Page>
