@@ -6,44 +6,56 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap rescap">
 
-  <Identity
-    Name="7c35455a-5077-4d65-8588-6590eadd690b"
-    Publisher="CN=Musa"
-    Version="1.1.6.0" />
+	<Identity
+	  Name="7c35455a-5077-4d65-8588-6590eadd690b"
+	  Publisher="CN=Musa"
+	  Version="1.1.23.0" />
 
-  <Properties>
-    <DisplayName>MusaReport.PackagingProject</DisplayName>
-    <PublisherDisplayName>gonsa</PublisherDisplayName>
-    <Logo>Images\StoreLogo.png</Logo>
-  </Properties>
+	<Properties>
+		<DisplayName>MusaReport</DisplayName>
+		<PublisherDisplayName>gonsa</PublisherDisplayName>
+		<Logo>Images\StoreLogo.png</Logo>
+	</Properties>
 
-  <Dependencies>
-	<TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.14393.0" MaxVersionTested="10.0.14393.0" />
-  </Dependencies>
+	<Dependencies>
+		<TargetDeviceFamily
+		  Name="Windows.Universal"
+		  MinVersion="10.0.17763.0"
+		  MaxVersionTested="10.0.19041.0" />
 
-  <Resources>
-    <Resource Language="x-generate"/>
-  </Resources>
+		<TargetDeviceFamily
+		  Name="Windows.Desktop"
+		  MinVersion="10.0.14393.0"
+		  MaxVersionTested="10.0.14393.0" />
+	</Dependencies>
 
-  <Applications>
-    <Application Id="App"
-      Executable="$targetnametoken$.exe"
-      EntryPoint="$targetentrypoint$">
-      <uap:VisualElements
-        DisplayName="MusaReport.PackagingProject"
-        Description="MusaReport.PackagingProject"
-        BackgroundColor="transparent"
-        Square150x150Logo="Images\Square150x150Logo.png"
-        Square44x44Logo="Images\Square44x44Logo.png">
-        <uap:DefaultTile Wide310x150Logo="Images\Wide310x150Logo.png" />
-        <uap:SplashScreen Image="Images\SplashScreen.png" />
-      </uap:VisualElements>
-    </Application>
-  </Applications>
+	<Resources>
+		<Resource Language="x-generate"/>
+	</Resources>
 
-  <Capabilities>
-    <Capability Name="internetClient" />
-    <rescap:Capability Name="runFullTrust" />
-  </Capabilities>
+	<Applications>
+		<Application
+		  Id="App"
+		  Executable="$targetnametoken$.exe"
+		  EntryPoint="$targetentrypoint$">
+
+			<uap:VisualElements
+			   DisplayName="MusaReport"
+			   Description="MusaReport v1"
+			   BackgroundColor="transparent"
+			   Square150x150Logo="Images\Square150x150Logo.png"
+			   Square44x44Logo="Images\Square44x44Logo.png">
+				<uap:DefaultTile Wide310x150Logo="Images\Wide310x150Logo.png"  Square310x310Logo="Images\LargeTile.png" Square71x71Logo="Images\SmallTile.png"/>
+				<uap:SplashScreen Image="Images\SplashScreen.png" />
+				<uap:LockScreen BadgeLogo="Images\BadgeLogo.png" Notification="badge"/>
+			</uap:VisualElements>
+
+		</Application>
+	</Applications>
+
+	<Capabilities>
+		<Capability Name="internetClient" />
+		<rescap:Capability Name="runFullTrust" />
+	</Capabilities>
+
 </Package>
